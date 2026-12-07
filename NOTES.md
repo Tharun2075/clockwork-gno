@@ -38,3 +38,27 @@ Places where the code differs from build/IDIOMS.md, or where a decision was need
     longer wrap one letter per line at 1280px.
 13. Local gnodev transactions for screenshots were signed with gnodev's public test1 key in a
     throwaway keybase (deleted after); no project keys were touched.
+
+## Phase 3: r/clockwork_escrow importer realm (2026-12-07)
+14. Inbound coins: the review guide flags any `chain/runtime/unsafe` import next to `cur realm`, but
+    gno-src says `unsafe.OriginSend()` paired with `cur.Previous().IsUserCall()` is the only way to
+    verify a `-send` payment (docs/resources/effective-gno.md "Verifying inbound Coin payments";
+    examples r/demo/defi/atomicswap does the same). We follow gno-src: coins.gno imports unsafe for
+    OriginSend only, inside `requireSent`, which checks IsUserCall first. scripts/audit.sh allows the
+    import only when every `unsafe.*` use is `OriginSend()` and each function that calls it also
+    checks `IsUserCall()`; PreviousRealm/CurrentRealm/OriginCaller stay violations.
+15. Roles: the seller opens the deal and owns the instance; the buyer is its one participant.
+    `deposit` and `release` carry a guard (caller must be the buyer). Because `cw.Resolve` runs guards
+    but ignores roles, the seller's review power is limited to "stay" and "refund" (which pays the
+    buyer); a seller cannot resolve a deal into funded or released.
+16. A stale `deposit` aborts instead of flagging the deal: a stored flag would keep the tx and strand
+    the coins sent with it. Other stale calls from members flag the deal as in r/clockwork.
+17. p/clockwork's conflict check runs before the from-state check, so a stale call can flag a deal that
+    is already released or refunded. Resolving it with "stay" must not pay again: the realm pays only
+    while `paid` is false and sets it before the send. TestFlaggedFinishedDealIsNotPaidTwice covers it.
+18. Exact amount means one coin, denom ugnot, amount equal to the deal; extra denoms are refused so no
+    coin can be stranded. Every other call (Open, deliver, release, refund, Resolve) refuses coins.
+19. In unit tests `testing.SetOriginSend` does not move coins; tests `IssueCoins` the price to the
+    realm address at deposit time, as the bank module does for `maketx call -send`.
+20. p/clockwork's RenderInstance builds a plain `deposit` link without `-send`; the deal page adds its
+    own "Deposit as buyer" link with `SetSend(amount+"ugnot")` above it.
