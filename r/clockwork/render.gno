@@ -25,12 +25,14 @@ func init() {
 	router.HandleFunc("", renderHome)
 	router.HandleFunc("w/{id}", renderWorkflow)
 	router.HandleFunc("i/{id}", renderInstance)
+	router.HandleFunc("i/{id}/svg", renderInstanceDiagram)
 	router.SetNotFoundHandler(func(res *mux.ResponseWriter, req *mux.Request) {
 		res.Write("# Not found\n\n[Back to the registry](:)\n" + footer)
 	})
 }
 
-// Render serves "" (registry), "w/<id>" (workflow) and "i/<id>" (instance).
+// Render serves "" (registry), "w/<id>" (workflow), "i/<id>" (instance) and
+// "i/<id>/svg" (the instance diagram on its own).
 func Render(path string) string {
 	return router.Render(path)
 }
@@ -73,6 +75,7 @@ func renderWorkflow(res *mux.ResponseWriter, req *mux.Request) {
 	}
 	wf := v.(*workflowRec)
 	res.Write("# Workflow " + sanitize.InlineText(id) + "\n\n[Back to the registry](:)\n\n")
+	res.Write(cw.RenderSVG(wf.def, cw.Instance{}) + "\n\n")
 	res.Write(cw.RenderWorkflow(wf.def))
 	res.Write("\nDeclared by " + sanitize.InlineText(wf.creator.String()) + "\n\n")
 	res.Write("[Start an instance](" + txlink.NewLink("StartInstance").
@@ -102,8 +105,36 @@ func renderInstance(res *mux.ResponseWriter, req *mux.Request) {
 		return
 	}
 	wf := wfv.(*workflowRec)
-	res.Write("# Clockwork instance\n\n[Back to the registry](:) | [Workflow](:w/" + wf.def.ID + ")\n\n")
+	res.Write("# Clockwork instance\n\n[Back to the registry](:) | [Workflow](:w/" + wf.def.ID + ")" +
+		" | [Diagram only](:i/" + rec.inst.ID + "/svg)\n\n")
+	res.Write(cw.RenderSVG(wf.def, rec.inst) + "\n\n")
 	res.Write(cw.RenderInstance(wf.def, rec.inst, ""))
+	res.Write(footer)
+}
+
+func renderInstanceDiagram(res *mux.ResponseWriter, req *mux.Request) {
+	id := req.GetVar("id")
+	rec, ok := instances.Get(id).(*instanceRec)
+	if !ok {
+		res.Write("# Unknown instance " + sanitize.InlineText(id) + "\n\n[Back to the registry](:)\n" + footer)
+		return
+	}
+	wf, ok := workflows.Get(rec.inst.Workflow).(*workflowRec)
+	if !ok {
+		res.Write("# Instance " + sanitize.InlineText(id) + "\n\nIts workflow is missing.\n" + footer)
+		return
+	}
+	res.Write("# " + sanitize.InlineText(wf.def.Name) + ", instance " + rec.inst.ID + "\n\n" +
+		"[Back to the instance](:i/" + rec.inst.ID + ") | [Workflow](:w/" + wf.def.ID + ")\n\n")
+	res.Write(cw.RenderSVG(wf.def, rec.inst) + "\n\n")
+	state := "**" + sanitize.InlineText(rec.inst.State) + "**, version " + strconv.Itoa(int(rec.inst.Version))
+	if rec.inst.NeedsReview {
+		state += ", needs review by its owner"
+	}
+	res.Write("Now in " + state + ".\n\n" +
+		"How to read it: columns follow the steps from the initial state; " +
+		"the ringed box is the current state (a dashed ring means it needs review), " +
+		"the copper arrow is the last transition taken, and a double border marks a final state.\n")
 	res.Write(footer)
 }
 

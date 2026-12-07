@@ -241,3 +241,31 @@ func TestRenderEscapesUserNames(cur realm, t *testing.T) {
 	home := Render("")
 	uassert.False(t, strings.Contains(home, "[money](http://x)"))
 }
+
+func TestRenderDiagramPages(t *testing.T) {
+	wfPage := Render("w/0000001")
+	uassert.True(t, strings.Contains(wfPage, "![state diagram](data:image/svg+xml;base64,"), "workflow page shows the diagram")
+
+	inPage := Render("i/0000001")
+	uassert.True(t, strings.Contains(inPage, "![state diagram](data:image/svg+xml;base64,"), "instance page shows the diagram")
+	uassert.True(t, strings.Contains(inPage, "(:i/0000001/svg)"), "instance page links the large diagram")
+
+	big := Render("i/0000001/svg")
+	uassert.True(t, strings.Contains(big, "# Handshake, instance 0000001"), big)
+	uassert.True(t, strings.Contains(big, "![state diagram](data:image/svg+xml;base64,"))
+	uassert.True(t, strings.Contains(big, "Now in **proposed**, version 0."))
+
+	uassert.True(t, strings.Contains(Render("i/9999999/svg"), "# Unknown instance"))
+	uassert.False(t, strings.Contains(Render("i/[x](javascript:alert)/svg"), "[x](javascript:alert)"))
+}
+
+func TestRenderDiagramAfterTransition(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(alice))
+	wfID := CreateWorkflow(cross(cur), "Doc", "draft, review, done*", "submit: draft > review; publish: review > done @owner")
+	id := StartInstance(cross(cur), wfID, "")
+	before := Render("i/" + id + "/svg")
+	Transition(cross(cur), id, "submit", 0)
+	after := Render("i/" + id + "/svg")
+	uassert.NotEqual(t, before, after, "the diagram follows the instance")
+	uassert.True(t, strings.Contains(after, "Now in **review**, version 1."))
+}
