@@ -1,0 +1,8 @@
+# brand-check 2026-12-07T04:00Z: every shipped colour must be a token in BRAND.lock (clockwork-gno v1)
+$ brand-check . --exclude docs/video
+brand-check: PASS clockwork-gno v1 (6 files, 8 colour literals, 0.0s)
+$ brand-check . --file p/clockwork/svg.gno
+brand-check: PASS clockwork-gno v1 (1 files, 8 colour literals, 0.01s)
+$ brand-check . --file p/clockwork/svg_test.gno
+brand-check: PASS clockwork-gno v1 (1 files, 17 colour literals, 0.01s)
+# video: title/end cards and terminal theme checked at render time (PASS); see docs/video/

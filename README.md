@@ -10,7 +10,7 @@ Workflows as data on Gno.land: declare a state machine once, run many instances 
 
 The diagram above is the Handshake workflow after `accept`. The ring marks the current state. The copper arrow is the last transition taken. The live realm draws the same diagram for every instance.
 
-Contents: [Live on onyx-1](#live-on-onyx-1) | [Why this is new](#why-this-is-new) | [Install](#install) | [Quick start](#quick-start-on-onyx-1) | [Worked examples](#worked-examples) | [API](#pclockwork-api) | [Deploy your own](#deploy-your-own) | [Tests](#test-output) | [Troubleshooting](#troubleshooting) | [Licence](#licence-and-attribution)
+Contents: [Live on onyx-1](#live-on-onyx-1) | [Why this is new](#why-this-is-new) | [Install](#install) | [Quick start](#quick-start-on-onyx-1) | [Worked examples](#worked-examples) | [API](#pclockwork-api) | [Deploy your own](#deploy-your-own) | [Tests](#test-output) | [Troubleshooting](#troubleshooting) | [One look](#one-look) | [Licence](#licence-and-attribution)
 
 ## Live on onyx-1
 
@@ -339,6 +339,10 @@ ok      ./p/clockwork 	1.34s
 | faucet answers `unable to verify IP request, invalid number of requests` | the faucet limits requests per IP. Request from another network, or wait and try again; solve the hCaptcha in a normal browser |
 | fee rejected as too low | the fee must be at least gas-wanted / 1000 ugnot (gas price 1ugnot per 1000 gas) |
 | `Transition` returns `conflict: ... needs review by its owner` | you sent a stale version. Read the current version with `InstanceState`; the owner clears the flag with `Resolve` |
+
+## One look
+
+The SVG diagram, the README images, the logo and the video cards share one palette and one signature: an accent ring on the current state and a copper arrow for the last move. The palette is [BRAND.lock](BRAND.lock); every colour in the shipped code is a token from it, checked by `brand-check` ([docs/brand-check.txt](docs/brand-check.txt): PASS on `p/clockwork/svg.gno` and the repo).
 
 ## Licence and attribution
 
