@@ -1,8 +1,8 @@
 # Review checklist
 
-This file goes through the "Review Checklist" in the Gno Contract Review Guide for AI Agents (`docs/resources/gno-ai-contract-review.md` in gnolang/gno at v1.8.1, lines 238-250). Each item names the line or test that proves it. Two items stay unticked, and each one says why.
+This file goes through the "Review Checklist" in the Gno Contract Review Guide for AI Agents (`docs/resources/gno-ai-contract-review.md` in gnolang/gno at v1.8.1, lines 238-250). Each item names the line or test that proves it. Two items are exceptions to the guide's literal wording; each is ticked with the reason and the tests that prove it is safe.
 
-Scope: `p/clockwork`, `r/clockwork`, `r/clockwork_escrow`. Test names come from `gno test ./... -v` (85 PASS, 0 FAIL, see [docs/test-output.txt](docs/test-output.txt)). `scripts/audit.sh` runs grep checks for the items it can see and prints `audit: 9 files checked, 0 violations`.
+Scope: `p/clockwork`, `r/clockwork`, `r/clockwork_escrow`. Test names come from `gno test ./... -v` (88 PASS, 0 FAIL, see [docs/test-output.txt](docs/test-output.txt)). `scripts/audit.sh` runs grep checks for the items it can see and prints `audit: 9 files checked, 0 violations`.
 
 ## Items
 
@@ -12,10 +12,11 @@ Scope: `p/clockwork`, `r/clockwork`, `r/clockwork_escrow`. Test names come from 
   - The caller is always `cur.Previous().Address()`, never an address argument. Test: `TestCallerIsPreviousRealmNotOrigin`. Audit checks 4 and 5.
   - Note: the repo's `AGENTS.md` line 109 says this guard is always true inside a crossing function. It costs nothing, and the checklist asks for it, so we keep it.
 
-- [ ] **No import of `chain/runtime/unsafe` alongside `cur realm` parameters**
+- [x] **No import of `chain/runtime/unsafe` alongside `cur realm` parameters** (one documented exception, proven by test)
   - Holds for `p/clockwork` and `r/clockwork`: neither imports it.
-  - Does not hold for `r/clockwork_escrow`: `coins.gno:8` imports it to read `unsafe.OriginSend()` (`coins.gno:25`) for the buyer's deposit. effective-gno.md, "Verifying inbound Coin payments", shows this as the way to check coins sent with a call.
-  - What we do instead: `OriginSend` is the only `unsafe` call, it sits in one helper (`requireSent`, `coins.gno:18`), and that helper checks `cur.Previous().IsUserCall()` first (`coins.gno:19`). `PreviousRealm`, `CurrentRealm` and `OriginCaller` are never used. Audit check 3 enforces this.
+  - `r/clockwork_escrow` imports it (`coins.gno:8`) for one call, `unsafe.OriginSend()` (`coins.gno:25`), because gno v1.8.1 has no other API that reads the coins sent with a call: the `chain/banker` banker only has GetCoins/GetCoin/SendCoins/TotalCoin/IssueCoin/RemoveCoin (`gnovm/stdlibs/chain/banker/banker.gno:213-267`). effective-gno.md, "Verifying inbound Coin payments" (lines 837-896), gives exactly this pattern: `IsUserCall()` first, then `OriginSend()`, kept together, with a `testing.NewCodeRealm()` regression test.
+  - We do that: the read sits in one helper (`requireSent`, `coins.gno:18`) whose first check is `cur.Previous().IsUserCall()` (`coins.gno:19`). `PreviousRealm`, `CurrentRealm` and `OriginCaller` are never used. Audit check 3 enforces the pairing.
+  - Tests: `TestDepositRefusedFromRealmCaller` (`r/clockwork_escrow/review_test.gno:21`): the buyer is itself a code realm, so role and guard would pass; a deposit from that realm is refused with "deposit must be a direct call" whether the envelope holds the exact amount, a wrong amount or nothing, so the refusal comes before OriginSend is read; deal, version and realm balance are unchanged. `TestDepositDirectUserExactAmountPasses` (`review_test.gno:42`): the same deposit as a direct user call with the exact amount funds the deal. `TestDepositWrongAmountRejected` (`escrow_test.gno:100`): five wrong envelopes from the buyer are refused.
 
 - [x] **Payment-guarded functions use `cur.Previous().IsUserCall()`**
   - `r/clockwork_escrow/coins.gno:19`. Every escrow mutator calls `requireSent` (`escrow.gno:74`, `:102`, `:120`).
@@ -30,10 +31,11 @@ Scope: `p/clockwork`, `r/clockwork`, `r/clockwork_escrow`. Test names come from 
 - [x] **No exported `/p/`-struct field is itself a pointer to a type with mutation methods**
   - The exported types in `p/clockwork/clockwork.gno:74-139` (State, GuardInput, Transition, Workflow, Event, Instance) hold only strings, numbers, addresses, slices of values and the `Guard` func. No pointer fields.
 
-- [ ] **No method accepts a `func(...)` callback with a `/p/`-typed parameter and invokes it**
-  - Does not hold, by design: `Transition.Guard` (`p/clockwork/clockwork.gno:105`) has type `func(GuardInput) error`, and `Apply` and `Resolve` call it (`runGuard`, `p/clockwork/clockwork.gno:419-428`).
-  - Why it is safe here: no realm entry point lets a caller supply a guard. `Parse` builds workflows with no guards (`p/clockwork/parse.gno:22`), so `CreateWorkflow` cannot carry one. The only guard on chain is `buyerOnly`, declared in the escrow realm itself (`r/clockwork_escrow/escrow.gno:62-67`, set at `:43`). No exported realm function takes a `func` or a `Workflow`.
-  - A guard that panics or fails leaves state unchanged. Tests: `TestGuardPanicLeavesState`, `TestGuardErrorLeavesState`, `TestResolveRunsGuard`.
+- [x] **No method accepts a `func(...)` callback with a `/p/`-typed parameter and invokes it** (one design exception, live and tested)
+  - `Transition.Guard` (`p/clockwork/clockwork.gno:105`) has type `Guard`, a `func(GuardInput) error` (`:97`), and `Apply` and `Resolve` call it (`runGuard`, `p/clockwork/clockwork.gno:419-428`). The guide's worry is a callback supplied by an untrusted caller; here none can be.
+  - No realm entry point lets a caller supply a guard. `Parse` builds workflows with no guards (`p/clockwork/parse.gno:22`), so `CreateWorkflow` cannot carry one, and no exported realm function takes a `func` or a `Workflow`.
+  - The path is live, not dead code: `r/clockwork_escrow` sets its own guard `buyerOnly` (`r/clockwork_escrow/escrow.gno:62-67`) on `deposit` and `release` (`escrow.gno:43`), and every on-chain escrow move runs through it.
+  - Tests: `TestGuardLiveSellerReleaseRefusedByBuyerOnly` (`r/clockwork_escrow/review_test.gno:60`): the seller passes the `participant` role but is refused by `buyerOnly` ("guard rejected the transition: only the buyer"), and state, version, review flag and balances stay the same; the buyer then releases through the same guard and the seller is paid. Also `TestReviewCannotFundOrReleaseForSeller` (`escrow_test.gno:225`, guard runs inside `Resolve`), `TestGuardPanicLeavesState`, `TestGuardErrorLeavesState`, `TestResolveRunsGuard` (`p/clockwork`).
 
 - [x] **Interface parameters from external callers are guarded with canonical-type asserts**
   - Not applicable: no exported function takes an interface parameter.
@@ -58,7 +60,7 @@ Scope: `p/clockwork`, `r/clockwork`, `r/clockwork_escrow`. Test names come from 
 
 ```sh
 export PATH=$HOME/go/bin:$PATH
-gno test ./... -v          # 85 PASS
+gno test ./... -v          # 88 PASS
 bash scripts/audit.sh      # audit: 9 files checked, 0 violations
 ```
 

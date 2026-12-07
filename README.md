@@ -324,8 +324,8 @@ ok      ./p/clockwork 	1.34s
 |---|---|---|
 | `p/clockwork` | 52 | 0 |
 | `r/clockwork` | 19 | 0 |
-| `r/clockwork_escrow` | 14 | 0 |
-| total | 85 | 0 |
+| `r/clockwork_escrow` | 17 | 0 |
+| total | 88 | 0 |
 
 `gno lint ./...` and `gno fmt -diff ./...` exit 0 with no output. `./scripts/audit.sh` prints `audit: 9 files checked, 0 violations`. The review-guide checklist with evidence per item is in [REVIEW.md](REVIEW.md).
 

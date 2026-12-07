@@ -62,3 +62,14 @@ Places where the code differs from build/IDIOMS.md, or where a decision was need
     realm address at deposit time, as the bank module does for `maketx call -send`.
 20. p/clockwork's RenderInstance builds a plain `deposit` link without `-send`; the deal page adds its
     own "Deposit as buyer" link with `SetSend(amount+"ugnot")` above it.
+21. Judge r3 asked to swap `unsafe.OriginSend` for a banker API. gno v1.8.1 has none that reads the
+    coins sent with a call (chain/banker/banker.gno:213-267), so OriginSend stays, paired with
+    IsUserCall as effective-gno.md:875-896 shows. `chain/runtime/unsafe/unsafe.gno:55-63` also suggests
+    `runtime.AssertOriginCall()`; effective-gno.md:901-905 calls it stricter than needed (it blocks
+    MsgRun), and the live realm is not redeployed for it. Proof: TestDepositRefusedFromRealmCaller,
+    TestDepositDirectUserExactAmountPasses (r/clockwork_escrow/review_test.gno).
+22. Judge r3 called the guard path dead code. It is live: buyerOnly is set on deposit and release in
+    r/clockwork_escrow (escrow.gno:43, 62-67). Proof: TestGuardLiveSellerReleaseRefusedByBuyerOnly
+    (seller passes the participant role, is refused by the guard, nothing changes).
+    `testing.NewCodeRealm` refuses gno.land/e/ paths ("should only be called for Realms"), so the
+    maketx-run case is not unit-tested; IsUserCall is false for any non-empty PkgPath either way.

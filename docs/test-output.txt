@@ -40,7 +40,16 @@
 === RUN   TestRenderPages
 --- PASS: TestRenderPages (0.04s)
 --- GAS:  190611578
-ok      ./r/clockwork_escrow 	1.19s
+=== RUN   TestDepositRefusedFromRealmCaller
+--- PASS: TestDepositRefusedFromRealmCaller (0.00s)
+--- GAS:  1975000
+=== RUN   TestDepositDirectUserExactAmountPasses
+--- PASS: TestDepositDirectUserExactAmountPasses (0.00s)
+--- GAS:  1452566
+=== RUN   TestGuardLiveSellerReleaseRefusedByBuyerOnly
+--- PASS: TestGuardLiveSellerReleaseRefusedByBuyerOnly (0.00s)
+--- GAS:  2763122
+ok      ./r/clockwork_escrow 	1.25s
 === RUN   TestSeededHandshake
 --- PASS: TestSeededHandshake (0.02s)
 --- GAS:  55772080
@@ -98,7 +107,7 @@ ok      ./r/clockwork_escrow 	1.19s
 === RUN   TestRenderDiagramAfterTransition
 --- PASS: TestRenderDiagramAfterTransition (0.02s)
 --- GAS:  72342216
-ok      ./r/clockwork 	1.31s
+ok      ./r/clockwork 	1.35s
 === RUN   TestNewWorkflowValid
 --- PASS: TestNewWorkflowValid (0.00s)
 --- GAS:  893198
@@ -226,7 +235,7 @@ ok      ./r/clockwork 	1.31s
 --- PASS: TestSVGLayoutColumnsFollowDepth (0.00s)
 --- GAS:  1251420
 === RUN   TestSVGEscapesLabels
---- PASS: TestSVGEscapesLabels (0.01s)
+--- PASS: TestSVGEscapesLabels (0.00s)
 --- GAS:  32919934
 === RUN   TestSVGLongLabelIsClipped
 --- PASS: TestSVGLongLabelIsClipped (0.00s)
@@ -255,5 +264,5 @@ ok      ./r/clockwork 	1.31s
 === RUN   TestRenderSVGWidthScalesOnlyTheSize
 --- PASS: TestRenderSVGWidthScalesOnlyTheSize (0.02s)
 --- GAS:  76206520
-ok      ./p/clockwork 	1.34s
+ok      ./p/clockwork 	1.38s
 EXIT=0
