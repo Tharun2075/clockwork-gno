@@ -140,16 +140,17 @@ gnokey query bank/balances/<your g1 address> -remote $R
 # 3. Start an instance of the Handshake workflow (id 0000001); "" = no participants
 gnokey maketx call -pkgpath $PKG -func StartInstance -args 0000001 -args "" \
   -gas-fee 30000ugnot -gas-wanted 30000000 -chainid onyx-1 -remote $R -broadcast mykey
-# -> ("0000004" string)   your new instance id (the number depends on how many exist)
+# -> ("0000008" string)   your new instance id (the number depends on how many exist)
+ID=0000008   # put the id YOUR call printed here; every step below uses $ID
 
 # 4. Move it. The last argument is the version you last saw (0 for a new instance).
-gnokey maketx call -pkgpath $PKG -func Transition -args 0000004 -args accept -args 0 \
+gnokey maketx call -pkgpath $PKG -func Transition -args "$ID" -args accept -args 0 \
   -gas-fee 30000ugnot -gas-wanted 30000000 -chainid onyx-1 -remote $R -broadcast mykey
 # -> ("ok v1" string)
 
 # 5. Read it back
-gnokey query vm/qeval -data "$PKG.InstanceState(\"0000004\")" -remote $R
-gnokey query vm/qrender -data "$PKG:i/0000004" -remote $R
+gnokey query vm/qeval -data "$PKG.InstanceState(\"$ID\")" -remote $R
+gnokey query vm/qrender -data "$PKG:i/$ID" -remote $R
 ```
 
 Then open `https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/<your id>` to see the diagram with your state ringed. The owner of an instance also counts as a participant, so you can run `accept` and `complete` alone.
