@@ -60,6 +60,18 @@ func RenderSVG(w Workflow, in Instance) string {
 	return diagram(w, in).Render("state diagram")
 }
 
+// RenderSVGWidth is RenderSVG drawn at the given display width (the
+// drawing scales, the layout does not change). gnoweb still shrinks an image
+// that is wider than its column, so a large width fills the column.
+func RenderSVGWidth(w Workflow, in Instance, width int) string {
+	c := diagram(w, in)
+	if width > 0 && c.Width > 0 {
+		c.Height = c.Height * width / c.Width
+		c.Width = width
+	}
+	return c.Render("state diagram")
+}
+
 // DiagramSVG returns the same diagram as raw SVG markup, for tests and for
 // tools that want the file. gnoweb strips raw SVG, so pages use RenderSVG.
 func DiagramSVG(w Workflow, in Instance) string {

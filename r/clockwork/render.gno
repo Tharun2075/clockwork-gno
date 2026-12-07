@@ -11,6 +11,10 @@ import (
 	cw "gno.land/p/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork"
 )
 
+// bigDiagramWidth is the display width of the diagram on its own page; gnoweb
+// shrinks it to the content column.
+const bigDiagramWidth = 1200
+
 // listLimit caps every list on a page.
 const listLimit = 20
 
@@ -126,7 +130,7 @@ func renderInstanceDiagram(res *mux.ResponseWriter, req *mux.Request) {
 	}
 	res.Write("# " + sanitize.InlineText(wf.def.Name) + ", instance " + rec.inst.ID + "\n\n" +
 		"[Back to the instance](:i/" + rec.inst.ID + ") | [Workflow](:w/" + wf.def.ID + ")\n\n")
-	res.Write(cw.RenderSVG(wf.def, rec.inst) + "\n\n")
+	res.Write(cw.RenderSVGWidth(wf.def, rec.inst, bigDiagramWidth) + "\n\n")
 	state := "**" + sanitize.InlineText(rec.inst.State) + "**, version " + strconv.Itoa(int(rec.inst.Version))
 	if rec.inst.NeedsReview {
 		state += ", needs review by its owner"
