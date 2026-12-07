@@ -13,7 +13,7 @@ Places where the code differs from build/IDIOMS.md, or where a decision was need
    The role check runs before the version check so that a stranger cannot lock an instance by
    sending a stale version; on `any` transitions a stale version from a non-member is refused
    without flagging.
-4. Guards are Go funcs (the brief asks for an optional guard func; IDIOMS.md said data only).
+4. Guards are Go funcs (the design asks for an optional guard func; an earlier idioms note said data only).
    They receive a `GuardInput` value made of strings, numbers and an address, so a guard cannot
    reach or change the instance. Panics and errors both become `ErrGuardRejected` via a same-realm
    `recover`. Guards can only be set from Go code; `Parse` (used by the registry) never sets one.
