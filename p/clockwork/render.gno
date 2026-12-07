@@ -78,14 +78,42 @@ func RenderInstance(w Workflow, in Instance, realmPath string) string {
 		}
 	}
 
-	b.WriteString("\n### Log\n\n| v | event | transition | from | to | caller | height |\n|---|---|---|---|---|---|---|\n")
+	// Four short columns: a wide table squeezes its headers one letter per
+	// line at laptop width, so the move is one phrase and callers are short.
+	b.WriteString("\n### Log\n\n| ver | move | by | block |\n|---|---|---|---|\n")
 	for _, e := range in.Log {
-		b.WriteString(ufmt.Sprintf("| %d | %s | %s | %s | %s | %s | %d |\n",
-			int(e.Version), sanitize.TableCell(e.Kind), sanitize.TableCell(e.Transition),
-			sanitize.TableCell(e.From), sanitize.TableCell(e.To),
-			sanitize.TableCell(e.Caller.String()), e.Height))
+		b.WriteString(ufmt.Sprintf("| %d | %s | %s | %d |\n",
+			int(e.Version), logMove(e), sanitize.TableCell(shortAddr(e.Caller)), e.Height))
 	}
 	return b.String()
+}
+
+// logMove describes one log event as a short table cell.
+func logMove(e Event) string {
+	name, from, to := sanitize.TableCell(e.Transition), sanitize.TableCell(e.From), sanitize.TableCell(e.To)
+	switch e.Kind {
+	case KindStart:
+		return "start in " + to
+	case KindTransition:
+		return "**" + name + "**: " + from + " → " + to
+	case KindConflict:
+		return "conflict on **" + name + "** (stale version), flagged in " + from
+	case KindResolve:
+		if e.Transition == "" {
+			return "resolve: stay in " + to
+		}
+		return "resolve via **" + name + "**: " + from + " → " + to
+	}
+	return sanitize.TableCell(e.Kind)
+}
+
+// shortAddr shortens a bech32 address to its first 6 and last 4 characters.
+func shortAddr(a address) string {
+	s := a.String()
+	if len(s) <= 13 {
+		return s
+	}
+	return s[:6] + "…" + s[len(s)-4:]
 }
 
 func yesNo(v bool) string {

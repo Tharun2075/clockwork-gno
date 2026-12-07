@@ -507,7 +507,7 @@ func TestRenderInstanceShowsNextLinks(t *testing.T) {
 	uassert.True(t, strings.Contains(out, "State: **Proposed**"))
 	uassert.True(t, strings.Contains(out,
 		"/r/demo/clockwork$help&func=Transition&expectedVersion=0&instanceID=i1&name=accept"), out)
-	uassert.True(t, strings.Contains(out, "| 0 | start |"))
+	uassert.True(t, strings.Contains(out, "| 0 | start in proposed |"))
 }
 
 func TestRenderInstanceNeedsReviewShowsResolveLinks(t *testing.T) {
@@ -528,4 +528,20 @@ func TestRenderInstanceFinished(t *testing.T) {
 	out := RenderInstance(w, in, "gno.land/r/demo/clockwork")
 	uassert.True(t, strings.Contains(out, "This instance is finished."))
 	uassert.False(t, strings.Contains(out, "$help"))
+}
+
+func TestRenderInstanceLogIsNarrow(t *testing.T) {
+	w := handshake(t)
+	in := startHandshake(t, w)
+	in, err := Apply(w, in, "accept", bob, 0, 11)
+	urequire.NoError(t, err)
+	in, _ = Apply(w, in, "complete", alice, 0, 12) // stale: flags the instance
+	out := RenderInstance(w, in, "gno.land/r/demo/clockwork")
+	// Short headers only: long ones wrapped one letter per line at 1280px.
+	uassert.True(t, strings.Contains(out, "| ver | move | by | block |"), out)
+	uassert.True(t, strings.Contains(out, "| 0 | start in proposed |"), out)
+	uassert.True(t, strings.Contains(out, "| 1 | **accept**: proposed → accepted | g1vfhk…"), out)
+	uassert.True(t, strings.Contains(out, "conflict on **complete** (stale version), flagged in accepted"), out)
+	logPart := out[strings.Index(out, "### Log"):]
+	uassert.False(t, strings.Contains(logPart, bob.String()), "callers are shortened in the log")
 }
