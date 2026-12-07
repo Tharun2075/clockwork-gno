@@ -1,4 +1,4 @@
-// Package clockwork is the public registry for the clockwork workflow engine.
+// Package clockwork_v2 is the public registry for the clockwork workflow engine.
 //
 // Anyone can declare a workflow (CreateWorkflow), start instances of it
 // (StartInstance) and move them (Transition). Every transition carries the
@@ -7,7 +7,7 @@
 //
 // The engine itself lives in gno.land/p/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork;
 // this realm only stores records, checks callers and renders pages.
-package clockwork
+package clockwork_v2
 
 import (
 	"errors"

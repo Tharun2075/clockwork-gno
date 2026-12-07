@@ -1,7 +1,8 @@
-package clockwork
+package clockwork_v2
 
 import (
 	"strconv"
+	"strings"
 
 	"gno.land/p/moul/txlink/v0"
 	"gno.land/p/nt/markdown/sanitize/v0"
@@ -22,16 +23,39 @@ const footer = "\n---\n\nBuilt on [Gno.land](https://gno.land). " +
 	"Code licensed under the [GNO Network General Public License v6](https://github.com/gnolang/gno/blob/master/LICENSE.md) " +
 	"with its Strong Attribution terms.\n"
 
-var router *mux.Router
+// Every page link is an absolute gnoweb path: gnoweb on onyx renders relative
+// links such as "(:i/1)" as invalid, so a tester could not click them.
+// demoWorkflow is the workflow seeded by init, used by the "Try it" block.
+const demoWorkflow = "0000001"
+
+const (
+	walletURL = "https://chromewebstore.google.com/detail/adena/oefglhbffgfkcpboeackfgdagmlnihnh"
+	faucetURL = "https://faucet.gno.land"
+	scanURL   = "https://gnoscan.io"
+	chainID   = "onyx-1"
+)
+
+var (
+	router *mux.Router
+	base   string // "/r/<addr>/clockwork_v2", the gnoweb path of this realm
+)
+
+// home, workflowPath and instancePath return absolute gnoweb links.
+func home() string                 { return base }
+func workflowPath(id string) string { return base + ":w/" + id }
+func instancePath(id string) string { return base + ":i/" + id }
 
 func init() {
+	// txlink already knows this realm's gnoweb path; reuse it rather than
+	// hard-coding the deploy address.
+	base, _, _ = strings.Cut(txlink.NewLink("Render").URL(), "$")
 	router = mux.NewRouter()
 	router.HandleFunc("", renderHome)
 	router.HandleFunc("w/{id}", renderWorkflow)
 	router.HandleFunc("i/{id}", renderInstance)
 	router.HandleFunc("i/{id}/svg", renderInstanceDiagram)
 	router.SetNotFoundHandler(func(res *mux.ResponseWriter, req *mux.Request) {
-		res.Write("# Not found\n\n[Back to the registry](:)\n" + footer)
+		res.Write("# Not found\n\n[Back to the list](" + home() + ")\n" + footer)
 	})
 }
 
@@ -47,17 +71,29 @@ func renderHome(res *mux.ResponseWriter, req *mux.Request) {
 		"Every move is a compare-and-set on the instance version, so two people acting on the same view " +
 		"cannot both win; the loser flags the instance for review by its owner.\n\n")
 
-	res.Write(ufmt.Sprintf("## Workflows (%d)\n\n", workflows.Size()))
-	workflows.ReverseIterateByOffset(0, listLimit, func(id string, v any) bool {
-		wf := v.(*workflowRec)
-		res.Write(ufmt.Sprintf("- [%s](:w/%s): %d states, %d transitions\n",
-			sanitize.LinkTitle(wf.def.Name), id, len(wf.def.States), len(wf.def.Transitions)))
+	res.Write("## Try it (2 minutes)\n\n" +
+		"You need a computer with Chrome and free test coins; nothing here costs real money.\n\n" +
+		"1. Install the [Adena wallet](" + walletURL + "), turn on **Testnet Mode**, choose **Onyx**, " +
+		"then get free test coins from the [faucet](" + faucetURL + ").\n" +
+		"2. [**Start a handshake**](" + txlink.NewLink("StartInstance").
+		AddArgs("workflowID", demoWorkflow, "participantsCSV", "").URL() + "): click **Execute**, " +
+		"then **Approve** in Adena.\n" +
+		"3. After Approve, reload this page: your instance is the top line of **Started just now** below, " +
+		"with your address. Click it.\n" +
+		"4. On your instance, click **accept**, then **Execute** and **Approve**. " +
+		"Reload: the state is **Accepted**.\n\n")
+
+	res.Write(ufmt.Sprintf("## Started just now (%d)\n\n", instances.Size()))
+	instances.ReverseIterateByOffset(0, listLimit, func(id string, v any) bool {
+		res.Write(instanceLine(v.(*instanceRec)))
 		return false
 	})
 
-	res.Write(ufmt.Sprintf("\n## Latest instances (%d)\n\n", instances.Size()))
-	instances.ReverseIterateByOffset(0, listLimit, func(id string, v any) bool {
-		res.Write(instanceLine(v.(*instanceRec)))
+	res.Write(ufmt.Sprintf("\n## Workflows (%d)\n\n", workflows.Size()))
+	workflows.ReverseIterateByOffset(0, listLimit, func(id string, v any) bool {
+		wf := v.(*workflowRec)
+		res.Write(ufmt.Sprintf("- [%s](%s): %d states, %d transitions\n",
+			sanitize.LinkTitle(wf.def.Name), workflowPath(id), len(wf.def.States), len(wf.def.Transitions)))
 		return false
 	})
 
@@ -74,11 +110,11 @@ func renderWorkflow(res *mux.ResponseWriter, req *mux.Request) {
 	id := req.GetVar("id")
 	v := workflows.Get(id)
 	if v == nil {
-		res.Write("# Unknown workflow " + sanitize.InlineText(id) + "\n\n[Back to the registry](:)\n" + footer)
+		res.Write("# Unknown workflow " + sanitize.InlineText(id) + "\n\n[Back to the list](" + home() + ")\n" + footer)
 		return
 	}
 	wf := v.(*workflowRec)
-	res.Write("# Workflow " + sanitize.InlineText(id) + "\n\n[Back to the registry](:)\n\n")
+	res.Write("# Workflow " + sanitize.InlineText(id) + "\n\n[Back to the list](" + home() + ")\n\n")
 	res.Write(cw.RenderSVG(wf.def, cw.Instance{}) + "\n\n")
 	res.Write(cw.RenderWorkflow(wf.def))
 	res.Write("\nDeclared by " + sanitize.InlineText(wf.creator.String()) + "\n\n")
@@ -99,7 +135,7 @@ func renderInstance(res *mux.ResponseWriter, req *mux.Request) {
 	id := req.GetVar("id")
 	v := instances.Get(id)
 	if v == nil {
-		res.Write("# Unknown instance " + sanitize.InlineText(id) + "\n\n[Back to the registry](:)\n" + footer)
+		res.Write("# Unknown instance " + sanitize.InlineText(id) + "\n\n[Back to the list](" + home() + ")\n" + footer)
 		return
 	}
 	rec := v.(*instanceRec)
@@ -109,10 +145,12 @@ func renderInstance(res *mux.ResponseWriter, req *mux.Request) {
 		return
 	}
 	wf := wfv.(*workflowRec)
-	res.Write("# Clockwork instance\n\n[Back to the registry](:) | [Workflow](:w/" + wf.def.ID + ")" +
-		" | [Diagram only](:i/" + rec.inst.ID + "/svg)\n\n")
+	res.Write("# Clockwork instance\n\n[Back to the list](" + home() + ") | [Workflow](" + workflowPath(wf.def.ID) + ")" +
+		" | [Diagram only](" + instancePath(rec.inst.ID) + "/svg)\n\n")
 	res.Write(cw.RenderSVG(wf.def, rec.inst) + "\n\n")
 	res.Write(cw.RenderInstance(wf.def, rec.inst, ""))
+	res.Write(proofLinks(rec.inst))
+	res.Write("\n[Back to the list](" + home() + ")\n")
 	res.Write(footer)
 }
 
@@ -120,7 +158,7 @@ func renderInstanceDiagram(res *mux.ResponseWriter, req *mux.Request) {
 	id := req.GetVar("id")
 	rec, ok := instances.Get(id).(*instanceRec)
 	if !ok {
-		res.Write("# Unknown instance " + sanitize.InlineText(id) + "\n\n[Back to the registry](:)\n" + footer)
+		res.Write("# Unknown instance " + sanitize.InlineText(id) + "\n\n[Back to the list](" + home() + ")\n" + footer)
 		return
 	}
 	wf, ok := workflows.Get(rec.inst.Workflow).(*workflowRec)
@@ -129,7 +167,7 @@ func renderInstanceDiagram(res *mux.ResponseWriter, req *mux.Request) {
 		return
 	}
 	res.Write("# " + sanitize.InlineText(wf.def.Name) + ", instance " + rec.inst.ID + "\n\n" +
-		"[Back to the instance](:i/" + rec.inst.ID + ") | [Workflow](:w/" + wf.def.ID + ")\n\n")
+		"[Back to the instance](" + instancePath(rec.inst.ID) + ") | [Workflow](" + workflowPath(wf.def.ID) + ")\n\n")
 	res.Write(cw.RenderSVGWidth(wf.def, rec.inst, bigDiagramWidth) + "\n\n")
 	state := "**" + sanitize.InlineText(rec.inst.State) + "**, version " + strconv.Itoa(int(rec.inst.Version))
 	if rec.inst.NeedsReview {
@@ -151,7 +189,36 @@ func instanceLine(rec *instanceRec) string {
 	if v := workflows.Get(rec.inst.Workflow); v != nil {
 		name = v.(*workflowRec).def.Name
 	}
-	return "- [" + rec.inst.ID + "](:i/" + rec.inst.ID + "): " + sanitize.InlineText(name) +
+	started := ""
+	if len(rec.inst.Log) > 0 {
+		started = ", block " + strconv.FormatInt(rec.inst.Log[0].Height, 10)
+	}
+	return "- [" + rec.inst.ID + "](" + instancePath(rec.inst.ID) + "): " + sanitize.InlineText(name) +
 		", state **" + sanitize.InlineText(rec.inst.State) + "**, v" +
-		strconv.Itoa(int(rec.inst.Version)) + flag + "\n"
+		strconv.Itoa(int(rec.inst.Version)) + flag +
+		", started by " + shortAddr(rec.inst.Owner) + started + "\n"
+}
+
+// shortAddr shortens a bech32 address to its first 6 and last 4 characters,
+// as on the instance log.
+func shortAddr(a address) string {
+	s := a.String()
+	if len(s) <= 13 {
+		return s
+	}
+	return s[:6] + "…" + s[len(s)-4:]
+}
+
+// proofLinks lists one GnoScan block link per log row, so a tester can open
+// the block that holds each of their transactions without copying anything.
+func proofLinks(in cw.Instance) string {
+	if len(in.Log) == 0 {
+		return ""
+	}
+	out := "\n### On GnoScan\n\n"
+	for _, e := range in.Log {
+		out += ufmt.Sprintf("- v%d: [block %d](%s/block/%d?chainId=%s), by %s\n",
+			int(e.Version), e.Height, scanURL, e.Height, chainID, shortAddr(e.Caller))
+	}
+	return out + "\nSend back the address of this page: it names your address and the blocks of your moves.\n"
 }

@@ -1,4 +1,4 @@
-package clockwork
+package clockwork_v2
 
 import (
 	"strings"
@@ -212,7 +212,7 @@ func TestCallerIsPreviousRealmNotOrigin(cur realm, t *testing.T) {
 func TestRenderHome(t *testing.T) {
 	page := Render("")
 	uassert.True(t, strings.Contains(page, "# Clockwork"))
-	uassert.True(t, strings.Contains(page, "(:w/0000001)"))
+	uassert.True(t, strings.Contains(page, "/clockwork_v2:w/0000001)"))
 	uassert.True(t, strings.Contains(page, "func=CreateWorkflow"))
 	uassert.True(t, strings.Contains(page, "GNO Network General Public License v6"))
 }
@@ -248,7 +248,7 @@ func TestRenderDiagramPages(t *testing.T) {
 
 	inPage := Render("i/0000001")
 	uassert.True(t, strings.Contains(inPage, "![state diagram](data:image/svg+xml;base64,"), "instance page shows the diagram")
-	uassert.True(t, strings.Contains(inPage, "(:i/0000001/svg)"), "instance page links the large diagram")
+	uassert.True(t, strings.Contains(inPage, "/clockwork_v2:i/0000001/svg)"), "instance page links the large diagram")
 
 	big := Render("i/0000001/svg")
 	uassert.True(t, strings.Contains(big, "# Handshake, instance 0000001"), big)
@@ -268,4 +268,38 @@ func TestRenderDiagramAfterTransition(cur realm, t *testing.T) {
 	after := Render("i/" + id + "/svg")
 	uassert.NotEqual(t, before, after, "the diagram follows the instance")
 	uassert.True(t, strings.Contains(after, "Now in **review**, version 1."))
+}
+
+func TestRenderNoRelativeLinks(t *testing.T) {
+	// gnoweb renders "(:...)" links as invalid; every page link must be absolute.
+	for _, path := range []string{"", "w/0000001", "i/0000001", "i/0000001/svg", "i/9999999", "w/9999999", "nothing/here"} {
+		page := Render(path)
+		uassert.False(t, strings.Contains(page, "](:"), "relative link on page "+path)
+	}
+}
+
+func TestRenderTryItBlock(t *testing.T) {
+	page := Render("")
+	try := strings.Index(page, "## Try it (2 minutes)")
+	list := strings.Index(page, "## Started just now")
+	wfs := strings.Index(page, "## Workflows")
+	uassert.True(t, try > 0 && try < list && list < wfs, "try-it first, then the instance list, then workflows")
+	uassert.True(t, strings.Contains(page, "func=StartInstance&participantsCSV=&workflowID=0000001"), page)
+	uassert.True(t, strings.Contains(page, "https://faucet.gno.land"))
+	uassert.False(t, strings.Contains(page, "owner wallet"))
+}
+
+func TestRenderStartedJustNowNewestFirst(cur realm, t *testing.T) {
+	testing.SetRealm(testing.NewUserRealm(bob))
+	id := StartInstance(cross(cur), "0000001", "")
+	page := Render("")
+	list := page[strings.Index(page, "## Started just now"):]
+	first := list[strings.Index(list, "\n- ")+1:]
+	first = first[:strings.Index(first, "\n")]
+	uassert.True(t, strings.Contains(first, "/clockwork_v2:i/"+id+")"), first)
+	uassert.True(t, strings.Contains(first, "started by "+shortAddr(bob)), first)
+
+	inPage := Render("i/" + id)
+	uassert.True(t, strings.Contains(inPage, "https://gnoscan.io/block/"), inPage)
+	uassert.True(t, strings.Contains(inPage, "[Back to the list](/r/"), inPage)
 }
