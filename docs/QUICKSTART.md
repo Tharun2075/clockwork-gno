@@ -1,14 +1,14 @@
 # clockwork quick start on onyx-1
 
-This guide takes about 10 minutes. Part 1 needs no key and no funds: it reads the live realm. Part 2 sends your own transactions.
+This guide takes about 10 minutes. Part 1 needs no key and no test coins: it only reads the live realm. Part 2 sends your own transactions.
 
-The live app is now `gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2` (one link, clicks only: [TRY-IT.md](TRY-IT.md)). The outputs below were recorded on the earlier version, `.../clockwork`, which stays live, so every command here still works as shown; for your own instance set `PKG` to `.../clockwork_v2`.
+The live app is `gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2` (one link, clicks only: [TRY-IT.md](TRY-IT.md)). The earlier version `.../clockwork` stays live with its own instances.
 
-Tools: `gnokey` from gno v1.8.1 (see [Install](../README.md#install)). Every output shown in Part 1 is real, copied from a run on 2026-12-07. Counts and lists grow as people use the realm, so your numbers may be higher.
+Tools: `gnokey` from gno v1.8.1 (see [Install](../README.md#install)). Every output in Part 1 is real, copied from a run on 2026-12-07 against clockwork_v2. Lists grow as people use the realm, so yours may be longer.
 
 ```sh
 R=https://rpc.onyx.testnets.gno.land:443
-PKG=gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork
+PKG=gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2
 EPKG=gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_escrow
 ```
 
@@ -23,9 +23,9 @@ data: {"path":"gno.land/p/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork","s
 ```
 
 ```
-$ gnokey query vm/qpkgmeta_json -data "gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork" -remote https://rpc.onyx.testnets.gno.land:443
+$ gnokey query vm/qpkgmeta_json -data "gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2" -remote https://rpc.onyx.testnets.gno.land:443
 height: 0
-data: {"path":"gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork","status":"live","creator":"g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20","height":1679973,"max_deposit":"100000000ugnot"}
+data: {"path":"gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2","status":"live","creator":"g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20","height":1683997,"max_deposit":"50000000ugnot"}
 ```
 
 ```
@@ -34,25 +34,25 @@ height: 0
 data: {"path":"gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_escrow","status":"live","creator":"g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20","height":1680185,"max_deposit":"100000000ugnot"}
 ```
 
-`status` is `live`, `inert` (just deployed, not enabled yet) or `absent`.
+`status` is `live`, `inert` (deployed, not enabled yet) or `absent`.
 
 ### 1.2 Read state with vm/qeval
 
-`InstanceState` returns state, version and the "needs review" flag.
+`InstanceState` returns the state, the version and the "needs review" flag. Instance 0000004 was flagged by a stale `reject` (run c in [TEST-RUNS.md](TEST-RUNS.md)); 0000005 is the one made in the walkthrough video.
 
 ```
-$ gnokey query vm/qeval -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork.InstanceState("0000001")' -remote https://rpc.onyx.testnets.gno.land:443
+$ gnokey query vm/qeval -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2.InstanceState("0000004")' -remote https://rpc.onyx.testnets.gno.land:443
 height: 0
-data: ("proposed" string)
-(0 int)
-(false bool)
+data: ("accepted" string)
+(1 int)
+(true bool)
 ```
 
 ```
-$ gnokey query vm/qeval -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork.InstanceState("0000003")' -remote https://rpc.onyx.testnets.gno.land:443
+$ gnokey query vm/qeval -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2.InstanceState("0000005")' -remote https://rpc.onyx.testnets.gno.land:443
 height: 0
-data: ("done" string)
-(2 int)
+data: ("accepted" string)
+(1 int)
 (false bool)
 ```
 
@@ -65,50 +65,66 @@ data: ("released" string)
 ```
 
 ```
-$ gnokey query vm/qeval -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork.WorkflowCount()' -remote https://rpc.onyx.testnets.gno.land:443
+$ gnokey query vm/qeval -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2.WorkflowCount()' -remote https://rpc.onyx.testnets.gno.land:443
 height: 0
 data: (1 int)
 ```
 
 ### 1.3 Read pages with vm/qrender
 
-The same Markdown gnoweb shows. The diagram is a base64 data URL; it is cut short here.
+The same Markdown that gnoweb shows. Each page starts with a diagram as a long base64 data URL; `...` marks the parts cut here.
 
 ```
-$ gnokey query vm/qrender -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork:i/0000003' -remote https://rpc.onyx.testnets.gno.land:443
+$ gnokey query vm/qrender -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000004' -remote https://rpc.onyx.testnets.gno.land:443
 height: 0
 data: # Clockwork instance
 ...
-## Instance 0000003
-Workflow: **Handshake** | State: **Done** | Version: **2**
-Owner: g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20
-Participants: g1jc2vtecxxn0tymrvc0anqmqyjq2nq7funac56t
-This instance is finished.
-| 0 | start in proposed | g1sg7v…fx20 | 1679995 |
-| 1 | **accept**: proposed → accepted | g1jc2v…c56t | 1679996 |
-| 1 | conflict on **reject** (stale version), flagged in accepted | g1jc2v…c56t | 1679997 |
-| 2 | resolve via **complete**: accepted → done | g1sg7v…fx20 | 1679999 |
+## Instance 0000004
+
+Workflow: **Handshake** | State: **Accepted** | Version: **1**
+
+Owner: g18lt7px0unj60c4rf9pf87snq5zxwt7l8n2vnww
+
+**Needs review.** A transition arrived with a stale version. Only the owner can move this instance now, by picking a branch:
+
+- [stay in accepted](/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2$help&func=Resolve&branch=&expectedVersion=1&instanceID=0000004)
+- [complete to done](/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2$help&func=Resolve&branch=complete&expectedVersion=1&instanceID=0000004)
+
+### Log
+
+| ver | move | by | block |
+|---|---|---|---|
+| 0 | start in proposed | g18lt7…vnww | 1685034 |
+| 1 | **accept**: proposed → accepted | g18lt7…vnww | 1685035 |
+| 1 | conflict on **reject** (stale version), flagged in accepted | g18lt7…vnww | 1685036 |
+...
 ```
 
 ```
-$ gnokey query vm/qrender -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork:' -remote https://rpc.onyx.testnets.gno.land:443
+$ gnokey query vm/qrender -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:' -remote https://rpc.onyx.testnets.gno.land:443
 height: 0
 data: # Clockwork
 ...
+## Started just now (5)
+
+- [0000005](/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000005): Handshake, state **accepted**, v1, started by g1u729…3g0j, block 1686125
+- [0000004](/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000004): Handshake, state **accepted**, v1 (needs review), started by g18lt7…vnww, block 1685034
+- [0000003](/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000003): Handshake, state **accepted**, v1, started by g1u729…3g0j, block 1684216
+- [0000002](/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000002): Handshake, state **accepted**, v1, started by g15ut5…k5t0, block 1684025
+- [0000001](/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000001): Handshake, state **proposed**, v0, started by g1sg7v…fx20, block 1684004
+
 ## Workflows (1)
-- [Handshake](:w/0000001): 4 states, 3 transitions
+
+- [Handshake](/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:w/0000001): 4 states, 3 transitions
 ...
-- [0000003](:i/0000003): Handshake, state **done**, v2
-- [0000002](:i/0000002): Handshake, state **done**, v2
-- [0000001](:i/0000001): Handshake, state **proposed**, v0
 ```
 
 ### 1.4 The same pages in a browser
 
-- Registry: https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork
-- Instance 0000003 with its diagram: https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork:i/0000003
+- Registry: https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2
+- Instance 0000004 with its diagram and the Needs review links: https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000004
 - Escrow deal 0000001: https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_escrow:d/0000001
-- A real tx on Gnoscan (the stale `reject` that flagged 0000003): https://gnoscan.io/transactions/details?txhash=%2BSmVmMTrwEn2XlYT%2FUkNlSDMsYFt%2F56dx2ZK32WxqIc%3D&chainId=onyx-1
+- The stale `reject` tx that flagged 0000004, on Gnoscan: https://gnoscan.io/transactions/details?txhash=xqY7eflXDRC%2B4ziTuHyO%2FmiNpC2kxKKSa0t8tBN5AoA%3D&chainId=onyx-1
 
 ## Part 2: your own transactions
 
@@ -166,7 +182,7 @@ gnokey query vm/qeval -data "$PKG.InstanceState(\"$ID\")" -remote $R
 gnokey query vm/qrender -data "$PKG:i/$ID" -remote $R
 ```
 
-Or open `https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork:i/<your id>`.
+Or open `https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/<your id>`.
 
 ### 2.6 See a conflict yourself
 
@@ -186,7 +202,7 @@ Use branch `""` to clear the flag and stay in the current state.
 gnokey maketx call -pkgpath $PKG -func CreateWorkflow -args Review \
   -args "draft, review, published*" -args "submit: draft > review; publish: review > published @owner" \
   -gas-fee 30000ugnot -gas-wanted 30000000 -chainid onyx-1 -remote $R -broadcast mykey
-# returns the new workflow id; open .../clockwork:w/<id> to see its diagram
+# returns the new workflow id; open .../clockwork_v2:w/<id> to see its diagram
 ```
 
 States: `id`, `id*` (terminal) or `id=Label`; the first one is the initial state. Transitions: `name: from > to @role`, role `owner`, `participant` (default) or `any`.

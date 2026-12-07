@@ -14,7 +14,22 @@ Workflows as data on Gno.land: declare a state machine once, run many instances 
 
 The diagram above is the Handshake workflow after `accept`. The ring marks the current state. The copper arrow is the last transition taken. The live realm draws the same diagram for every instance.
 
-Contents: [Live on onyx-1](#live-on-onyx-1) | [Why this is new](#why-this-is-new) | [Install](#install) | [Quick start](#quick-start-on-onyx-1) | [Worked examples](#worked-examples) | [API](#pclockwork-api) | [Deploy your own](#deploy-your-own) | [Tests](#test-output) | [Troubleshooting](#troubleshooting) | [One look](#one-look) | [Licence](#licence-and-attribution)
+## Test runs
+
+[![Walkthrough still: instance 0000005 accepted on clockwork_v2, with its diagram](docs/video/walkthrough-poster.png)](https://github.com/Tharun2075/clockwork-gno/raw/main/docs/video/walkthrough.mp4)
+
+**[Walkthrough video (1:30, 1.3 MB mp4)](https://github.com/Tharun2075/clockwork-gno/raw/main/docs/video/walkthrough.mp4)**: one uncut take on a Windows PC, from the one link to an accepted instance with the Adena wallet.
+
+Runs on clockwork_v2, oldest first (every tx, with Gnoscan and raw RPC links: [docs/TEST-RUNS.md](docs/TEST-RUNS.md)):
+
+- a: instance [0000002](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000002), start + accept, `ok v1`.
+- b: instance [0000003](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000003), a tester's own start + accept from the one link, `ok v1`.
+- c: instance [0000004](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000004), start + accept + a stale `reject`: flagged **Needs review**, nothing overwritten.
+- d: instance [0000005](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000005), the walkthrough video above, `ok v1`.
+
+**Testers:** `g1u729svdcskj70z42jn9ehqfmx4s6080ujm3g0j` started instance 0000003 ([tx](https://gnoscan.io/transactions/details?txhash=dRUx21lZL8vvH1%2B8PRVL6gTkD4ikVuBHHT2F1wPBUrE%3D&chainId=onyx-1)) and instance 0000005 ([tx](https://gnoscan.io/transactions/details?txhash=wSd%2ByIrOkDlCsFt68U8oMXetBMCquHzt49Pw8AwlnHg%3D&chainId=onyx-1)).
+
+Contents: [Test runs](#test-runs) | [Live on onyx-1](#live-on-onyx-1) | [Why this is new](#why-this-is-new) | [Install](#install) | [Quick start](#quick-start-on-onyx-1) | [Worked examples](#worked-examples) | [API](#pclockwork-api) | [Deploy your own](#deploy-your-own) | [Tests](#test-output) | [Troubleshooting](#troubleshooting) | [One look](#one-look) | [Licence](#licence-and-attribution)
 
 ## Live on onyx-1
 
