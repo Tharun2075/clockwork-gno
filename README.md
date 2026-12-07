@@ -4,9 +4,9 @@ Workflows as data on Gno.land: declare a state machine once, run many instances 
 
 > **Gnoland Message:** p/clockwork: declare a workflow once as data, run many instances of it on chain with compare-and-set conflict review instead of silent overwrites, and watch each one move as a live SVG diagram in plain gnoweb.
 
-[![Demo video still: a stale withdraw lands, the instance is flagged for review and nothing is overwritten](docs/video/poster.png)](https://github.com/Tharun2075/clockwork-gno/raw/main/docs/video/clockwork-demo.mp4)
+[![Demo video still: starting a workflow instance on the Onyx test network with gnokey](docs/video/poster.png)](https://youtu.be/GdjYvKIDwUE)
 
-**[Demo video (2:41, 4 MB mp4)](https://github.com/Tharun2075/clockwork-gno/raw/main/docs/video/clockwork-demo.mp4)**: five live onyx-1 transactions, including a stale click that is flagged instead of overwriting, and the owner resolving it. Captions burned in; [subtitles](docs/video/clockwork-demo.srt).
+**[Demo video on YouTube (2:11, 4K)](https://youtu.be/GdjYvKIDwUE)** · [same video as mp4 (1080p, 35 MB)](https://github.com/Tharun2075/clockwork-gno/raw/main/docs/video/clockwork-demo.mp4): five live onyx-1 transactions, including a stale click that is flagged instead of overwriting, and the owner resolving it. Captions burned in; [subtitles](docs/video/clockwork-demo.srt).
 
 **Try it from one link (computer with Chrome, clicks only):** https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2. Steps with pictures: [docs/TRY-IT.md](docs/TRY-IT.md).
 

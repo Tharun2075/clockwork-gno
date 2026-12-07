@@ -1,236 +1,196 @@
 1
-00:00:00,310 --> 00:00:03,293
-Clockwork workflows as data
+00:00:00,000 --> 00:00:02,540
+A stale click should never rewrite your workflow.
 
 2
-00:00:03,293 --> 00:00:04,630
-on Gno.land
+00:00:03,000 --> 00:00:04,560
+This is for Gno developers.
 
 3
-00:00:04,630 --> 00:00:05,864
-live on the
+00:00:05,040 --> 00:00:08,140
+You're building something with steps, like an approval or a deal.
 
 4
-00:00:05,864 --> 00:00:08,310
-onyx-1 testnet
+00:00:08,520 --> 00:00:10,260
+Two people look at it at once.
 
 5
-00:00:08,310 --> 00:00:10,765
-Today every realm hand-writes
+00:00:10,600 --> 00:00:12,020
+One acts on an old view.
 
 6
-00:00:10,765 --> 00:00:12,319
-its state machine
+00:00:12,240 --> 00:00:14,940
+And the late click quietly overwrites the newer state.
 
 7
-00:00:12,319 --> 00:00:13,792
-and a stale click
+00:00:15,240 --> 00:00:17,500
+So every team writes the same code again.
 
 8
-00:00:13,792 --> 00:00:16,310
-silently overwrites
+00:00:18,200 --> 00:00:21,320
+States, roles, version checks, and a page people can read.
 
 9
-00:00:16,310 --> 00:00:19,425
-Declare a workflow in
+00:00:21,600 --> 00:00:23,740
+All of that comes before your real idea.
 
 10
-00:00:19,425 --> 00:00:22,540
-one real transaction
+00:00:24,360 --> 00:00:25,720
+We built Clockwork.
 
 11
-00:00:22,540 --> 00:00:24,381
-Four states
+00:00:26,200 --> 00:00:28,480
+You declare a workflow once, as data.
 
 12
-00:00:24,381 --> 00:00:26,080
-four moves
+00:00:28,480 --> 00:00:31,960
+Then you run it on chain as many times as you need.
 
 13
-00:00:26,080 --> 00:00:29,053
-roles in plain text
+00:00:32,180 --> 00:00:34,400
+And each one shows up as a live diagram.
 
 14
-00:00:29,053 --> 00:00:33,110
-It returns id 0000003
+00:00:35,020 --> 00:00:36,740
+Underneath sits a small, pure engine.
 
 15
-00:00:33,110 --> 00:00:35,268
-The registry draws it
+00:00:37,140 --> 00:00:39,880
+It holds no state and never reads the caller.
 
 16
-00:00:35,268 --> 00:00:36,936
-in plain gnoweb
+00:00:40,400 --> 00:00:42,260
+Our live registry imports it.
 
 17
-00:00:36,936 --> 00:00:39,110
-No front end
+00:00:42,460 --> 00:00:44,260
+So does a separate escrow realm.
 
 18
-00:00:39,110 --> 00:00:43,995
-The owner starts instance
+00:00:44,640 --> 00:00:46,880
+A workflow is a single line of text.
 
 19
-00:00:43,995 --> 00:00:48,504
-0000005 with clockwork2
+00:00:47,380 --> 00:00:48,800
+Here's one called Handshake.
 
 20
-00:00:48,504 --> 00:00:52,310
-as participant
+00:00:49,580 --> 00:00:51,580
+Accept moves it from proposed to accepted.
 
 21
-00:00:52,310 --> 00:00:54,210
-The ring marks the
+00:00:52,160 --> 00:00:53,360
+Complete moves it to done.
 
 22
-00:00:54,210 --> 00:00:55,710
-current state
+00:00:53,600 --> 00:00:55,200
+And only the owner can do that.
 
 23
-00:00:55,710 --> 00:00:58,310
-draft version 0
+00:00:55,580 --> 00:00:57,900
+Now let's run it on the Onyx test network.
 
 24
-00:00:58,310 --> 00:01:03,333
-clockwork2 submits
+00:00:58,480 --> 00:01:00,260
+A test account starts a handshake.
 
 25
-00:01:03,333 --> 00:01:09,910
-having seen version 0
+00:01:00,460 --> 00:01:01,600
+Then it sends accept.
 
 26
-00:01:09,910 --> 00:01:11,435
-The ring moves
+00:01:02,240 --> 00:01:04,440
+Gnoscan shows the transaction landed.
 
 27
-00:01:11,435 --> 00:01:12,553
-to review
+00:01:05,020 --> 00:01:07,780
+The raw result says OK, version 1, with no error.
 
 28
-00:01:12,553 --> 00:01:14,585
-The copper arrow is
+00:01:08,160 --> 00:01:10,120
+Open the instance page in gnoweb.
 
 29
-00:01:14,585 --> 00:01:16,910
-the last move
+00:01:10,280 --> 00:01:12,460
+It now reads accepted, version 1.
 
 30
-00:01:16,910 --> 00:01:19,304
-Gnoscan confirms the submit
+00:01:12,640 --> 00:01:14,320
+The ring marks where it stands.
 
 31
-00:01:19,304 --> 00:01:20,872
-success on onyx-1
+00:01:14,660 --> 00:01:16,940
+And the copper arrow is the last move.
 
 32
-00:01:20,872 --> 00:01:22,910
-block 1680612
+00:01:17,300 --> 00:01:18,620
+Now the hard case.
 
 33
-00:01:22,910 --> 00:01:24,050
-Caller clockwork2
+00:01:19,240 --> 00:01:21,380
+Someone sends reject, from version 0.
 
 34
-00:01:24,050 --> 00:01:25,310
-function Transition
+00:01:21,660 --> 00:01:23,000
+That view is stale.
 
 35
-00:01:25,310 --> 00:01:26,450
-arguments 0000005
+00:01:23,420 --> 00:01:25,560
+The chain records a conflict instead.
 
 36
-00:01:26,450 --> 00:01:27,910
-submit 0
+00:01:26,260 --> 00:01:29,200
+Accepted version 1 stays exactly as it was.
 
 37
-00:01:27,910 --> 00:01:31,039
-Now a stale tab
+00:01:29,440 --> 00:01:31,720
+And the page flags it, needs review.
 
 38
-00:01:31,039 --> 00:01:36,561
-clockwork2 still sees version
+00:01:32,160 --> 00:01:33,320
+Who clears that flag?
 
 39
-00:01:36,561 --> 00:01:41,410
-0 and sends withdraw
+00:01:33,900 --> 00:01:36,400
+Only the owner, with one call named resolve.
 
 40
-00:01:41,410 --> 00:01:42,482
-The tx lands
+00:01:37,140 --> 00:01:39,560
+In our first registry, the owner did just that.
 
 41
-00:01:42,482 --> 00:01:44,625
-but nothing is overwritten
+00:01:39,880 --> 00:01:42,140
+The instance finished done, at version 2.
 
 42
-00:01:44,625 --> 00:01:46,079
-A dashed warn ring
+00:01:42,500 --> 00:01:44,880
+Under the hood, 102 tests pass.
 
 43
-00:01:46,079 --> 00:01:48,410
-means needs review
+00:01:45,740 --> 00:01:48,140
+Lint, format and our audit script come back clean.
 
 44
-00:01:48,410 --> 00:01:49,623
-The log keeps
+00:01:48,740 --> 00:01:50,860
+To be clear, this is testnet only.
 
 45
-00:01:49,623 --> 00:01:50,837
-the conflict
+00:01:51,300 --> 00:01:54,100
+These are our own test runs, not real users.
 
 46
-00:01:50,837 --> 00:01:52,483
-Only the owner can
+00:01:54,100 --> 00:01:56,180
+So here's your choice.
 
 47
-00:01:52,483 --> 00:01:54,410
-move it now
+00:01:56,540 --> 00:01:58,860
+Hand roll another workflow from scratch.
 
 48
-00:01:54,410 --> 00:02:00,243
-The owner resolves
+00:01:59,180 --> 00:02:01,180
+Or declare it once with Clockwork.
 
 49
-00:02:00,243 --> 00:02:04,327
-take approve
-
-50
-00:02:04,327 --> 00:02:09,210
-at version 1
-
-51
-00:02:09,210 --> 00:02:11,610
-Solid ring again
-
-52
-00:02:11,610 --> 00:02:15,210
-approved version 2
-
-53
-00:02:15,210 --> 00:02:20,540
-Another realm imports the
-
-54
-00:02:20,540 --> 00:02:24,210
-same package
-
-55
-00:02:24,210 --> 00:02:28,410
-The escrow's whole workflow
-
-56
-00:02:28,410 --> 00:02:32,210
-is one declaration
-
-57
-00:02:32,210 --> 00:02:35,522
-Open source and live
-
-58
-00:02:35,522 --> 00:02:38,202
-on onyx-1 today
-
-59
-00:02:38,202 --> 00:02:40,730
-Testnet only
+00:02:01,680 --> 00:02:04,620
+Open the live registry and make one move yourself.
 
