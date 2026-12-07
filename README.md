@@ -336,20 +336,20 @@ Calls: `-gas-fee 30000ugnot -gas-wanted 30000000` (each call used 8.4M-11.0M gas
 
 ## Test output
 
-`gno test ./... -v` with gno at v1.8.1, run 2026-12-07. Full log: [docs/test-output.txt](docs/test-output.txt).
+`gno test ./... -v` with gno at v1.8.1, run 2026-12-07 09:35Z. Full log: [docs/test-output.txt](docs/test-output.txt).
 
 ```
-ok      ./r/clockwork_escrow 	1.19s
-ok      ./r/clockwork 	1.31s
-ok      ./p/clockwork 	1.34s
+ok      ./r/clockwork_escrow 	1.27s
+ok      ./p/clockwork 	1.40s
+ok      ./r/clockwork_v2 	1.68s
 ```
 
 | package | tests passed | failed |
 |---|---|---|
 | `p/clockwork` | 52 | 0 |
-| `r/clockwork` | 19 | 0 |
+| `r/clockwork_v2` (the live registry) | 33 | 0 |
 | `r/clockwork_escrow` | 17 | 0 |
-| total | 88 | 0 |
+| total | 102 | 0 |
 
 `gno lint ./...` and `gno fmt -diff ./...` exit 0 with no output. `./scripts/audit.sh` prints `audit: 9 files checked, 0 violations`. The review-guide checklist with evidence per item is in [REVIEW.md](REVIEW.md).
 
