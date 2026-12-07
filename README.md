@@ -2,6 +2,8 @@
 
 Workflows as data on Gno.land: declare a state machine once, run many instances of it on chain, and watch each one move in a live SVG diagram in gnoweb.
 
+**[Demo video (2:41)](docs/video/clockwork-demo.mp4)**: five live onyx-1 transactions, including a stale click that is flagged instead of overwriting, and the owner resolving it. Captions burned in; [subtitles](docs/video/clockwork-demo.srt).
+
 ![Handshake workflow diagram: current state ringed, last transition in copper](docs/img/diagram-handshake.svg)
 
 The diagram above is the Handshake workflow after `accept`. The ring marks the current state. The copper arrow is the last transition taken. The live realm draws the same diagram for every instance.
@@ -22,7 +24,7 @@ Gnoscan serves onyx-1 when the link carries `chainId=onyx-1`. Each tx below also
 
 Signer keys: `clockwork` = `g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20` ([Gnoscan](https://gnoscan.io/account/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20?chainId=onyx-1)), `clockwork2` = `g1jc2vtecxxn0tymrvc0anqmqyjq2nq7funac56t` ([Gnoscan](https://gnoscan.io/account/g1jc2vtecxxn0tymrvc0anqmqyjq2nq7funac56t?chainId=onyx-1)).
 
-The 18 transactions these two keys signed on onyx-1. Every one has `Error: null` in its RPC result.
+The 25 transactions these two keys signed on onyx-1. Every one has `Error: null` in its RPC result. Rows 21-25 are the ones shown in the demo video; row 20 is a first take of the same call that landed on chain but was not recorded.
 
 | # | realm | call and result | signer key | height | tx hash |
 |---|---|---|---|---|---|
@@ -44,6 +46,13 @@ The 18 transactions these two keys signed on onyx-1. Every one has `Error: null`
 | 16 | escrow | Open(clockwork2, 1000000) -> deal 0000002 | clockwork | 1680201 | [`Vt9DFZ8RK6...`](https://gnoscan.io/transactions/details?txhash=Vt9DFZ8RK6n0lG%2Fz%2BJcKDIzX720%2BxmaAit884TfqtAI%3D&chainId=onyx-1) ([RPC](https://rpc.onyx.testnets.gno.land/tx?hash=0x56df43159f112ba9f4946ff3f8970a0c8cd7ef6d3ec666808adf3ce137eab402)) |
 | 17 | escrow | Transition(0000002, deposit, 0) -send 1000000ugnot -> ok v1 | clockwork2 | 1680202 | [`HKEBYhI2+R...`](https://gnoscan.io/transactions/details?txhash=HKEBYhI2%2BRVEANOYwI3lugGEZKbqdWLmlcrae7wJH%2Fo%3D&chainId=onyx-1) ([RPC](https://rpc.onyx.testnets.gno.land/tx?hash=0x1ca101621236f9154400d398c08de5ba018464a6ea7562e695cada7bbc091ffa)) |
 | 18 | escrow | Transition(0000002, refund, 1) -> ok v2, Paid to buyer | clockwork | 1680203 | [`6wsDrGQC8U...`](https://gnoscan.io/transactions/details?txhash=6wsDrGQC8UKORNvbTlX0ke1361N2F%2BjLCvxgpRKN5kQ%3D&chainId=onyx-1) ([RPC](https://rpc.onyx.testnets.gno.land/tx?hash=0xeb0b03ac6402f1428e44dbdb4e55f491ed77eb537617e8cb0afc60a5128de644)) |
+| 19 | r/clockwork | StartInstance(0000001, clockwork2) -> 0000004 | clockwork | 1680483 | [`DYSJkKErzX...`](https://gnoscan.io/transactions/details?txhash=DYSJkKErzXw1ksaHBPj4wozSElJV85k91Ciiv09IllQ%3D&chainId=onyx-1) ([RPC](https://rpc.onyx.testnets.gno.land/tx?hash=0x0d848990a12bcd7c3592c68704f8f8c28cd2125255f3993dd428a2bf4f489654)) |
+| 20 | r/clockwork | CreateWorkflow(Review, ...) -> 0000002 (first video take, not recorded) | clockwork | 1680538 | [`RR0dmGlGQU...`](https://gnoscan.io/transactions/details?txhash=RR0dmGlGQUR%2B%2BbOhZGhH2im9llVvDxXqXwzNDgTZUR0%3D&chainId=onyx-1) ([RPC](https://rpc.onyx.testnets.gno.land/tx?hash=0x451d1d98694641447ef9b3a1646847da29bd96556f0f15ea5f0ccd0e04d9511d)) |
+| 21 | r/clockwork | CreateWorkflow(Review, ...) -> 0000003 (video) | clockwork | 1680582 | [`84ZTnn0rH/...`](https://gnoscan.io/transactions/details?txhash=84ZTnn0rH%2FQToMoqzElnmlIJkTUDe9hf3naAuB4Ejmo%3D&chainId=onyx-1) ([RPC](https://rpc.onyx.testnets.gno.land/tx?hash=0xf386539e7d2b1ff413a0ca2acc49679a52099135037bd85fde7680b81e048e6a)) |
+| 22 | r/clockwork | StartInstance(0000003, clockwork2) -> 0000005 (video) | clockwork | 1680598 | [`cMu5nMgMq6...`](https://gnoscan.io/transactions/details?txhash=cMu5nMgMq6ONP14hNBjBXzxcHZOgB1QnEBc0b8kl3FI%3D&chainId=onyx-1) ([RPC](https://rpc.onyx.testnets.gno.land/tx?hash=0x70cbb99cc80caba38d3f5e213418c15f3c5c1d93a00754271017346fc925dc52)) |
+| 23 | r/clockwork | Transition(0000005, submit, 0) -> ok v1 (video) | clockwork2 | 1680612 | [`Ocb17/xgtb...`](https://gnoscan.io/transactions/details?txhash=Ocb17%2Fxgtbi3ULaNof6SLQWvMO4FFI7%2BD7Rg%2F1%2FzHY4%3D&chainId=onyx-1) ([RPC](https://rpc.onyx.testnets.gno.land/tx?hash=0x39c6f5effc60b5b8b750b68da1fe922d05af30ee05148efe0fb460ff5ff31d8e)) |
+| 24 | r/clockwork | Transition(0000005, withdraw, 0) stale -> conflict (video) | clockwork2 | 1680627 | [`TX1ysYbT2T...`](https://gnoscan.io/transactions/details?txhash=TX1ysYbT2TOF%2BUxuAaISjf%2BKOf77GU2D5%2B8SQEh8Xw8%3D&chainId=onyx-1) ([RPC](https://rpc.onyx.testnets.gno.land/tx?hash=0x4d7d72b186d3d93385f94c6e01a2128dff8a39fefb194d83e7ef1240487c5f0f)) |
+| 25 | r/clockwork | Resolve(0000005, approve, 1) -> ok v2 (video) | clockwork | 1680645 | [`ZyIdnQsxco...`](https://gnoscan.io/transactions/details?txhash=ZyIdnQsxcoo5kOs6GULu2HAhUnjz%2FGNNmPMc%2FOzuBQw%3D&chainId=onyx-1) ([RPC](https://rpc.onyx.testnets.gno.land/tx?hash=0x67221d9d0b31728a3990eb3a1942eed870215278f3fc634d98f31cfcecee050c)) |
 
 Rows 4-10 are two Handshake instances on `r/clockwork`; rows 12-18 are two escrow deals on `r/clockwork_escrow`. The worked examples below walk through them.
 
