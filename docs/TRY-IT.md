@@ -4,13 +4,15 @@ Clockwork is a small app on the Gno test network (called **onyx-1**). You will s
 
 **Safety first:** your wallet gives you a secret phrase of 12 or 24 words. Write it on paper. **Never send it to anyone, including us.** We will never ask for it.
 
+**You need a laptop or desktop computer with Chrome, Brave or Firefox.** Phones and tablets don't work yet: the Adena wallet has no Android or iOS version.
+
 ---
 
-## Path A — Chrome only (recommended)
+## Path A — Chrome on a computer (recommended)
 
 **1. Install the Adena wallet (2 min)**
 Open https://chromewebstore.google.com/detail/adena/oefglhbffgfkcpboeackfgdagmlnihnh and click **Add to Chrome**. In the pop-up "Add Adena?", click **Add extension**.
-*If this goes wrong:* search "Adena" in the Chrome Web Store. The publisher is **Onbloc**.
+*If this goes wrong:* search "Adena" in the Chrome Web Store. The publisher is **Onbloc**. Firefox works too: https://addons.mozilla.org/firefox/addon/adena/ (desktop Firefox only).
 
 **2. Create your wallet (3–4 min)**
 Adena opens a "Welcome to Adena" tab by itself. In that tab:
