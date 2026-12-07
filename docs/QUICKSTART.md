@@ -2,6 +2,8 @@
 
 This guide takes about 10 minutes. Part 1 needs no key and no funds: it reads the live realm. Part 2 sends your own transactions.
 
+The live app is now `gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2` (one link, clicks only: [TRY-IT.md](TRY-IT.md)). The outputs below were recorded on the earlier version, `.../clockwork`, which stays live, so every command here still works as shown; for your own instance set `PKG` to `.../clockwork_v2`.
+
 Tools: `gnokey` from gno v1.8.1 (see [Install](../README.md#install)). Every output shown in Part 1 is real, copied from a run on 2026-12-07. Counts and lists grow as people use the realm, so your numbers may be higher.
 
 ```sh

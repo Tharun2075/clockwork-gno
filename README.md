@@ -8,6 +8,8 @@ Workflows as data on Gno.land: declare a state machine once, run many instances 
 
 **[Demo video (2:41, 4 MB mp4)](https://github.com/Tharun2075/clockwork-gno/raw/main/docs/video/clockwork-demo.mp4)**: five live onyx-1 transactions, including a stale click that is flagged instead of overwriting, and the owner resolving it. Captions burned in; [subtitles](docs/video/clockwork-demo.srt).
 
+**Try it from one link (computer with Chrome, clicks only):** https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2. Steps with pictures: [docs/TRY-IT.md](docs/TRY-IT.md).
+
 ![Handshake workflow diagram: current state ringed, last transition in copper](docs/img/diagram-handshake.svg)
 
 The diagram above is the Handshake workflow after `accept`. The ring marks the current state. The copper arrow is the last transition taken. The live realm draws the same diagram for every instance.
@@ -21,8 +23,10 @@ Chain id `onyx-1`. RPC `https://rpc.onyx.testnets.gno.land:443`. All three packa
 | package | what it is | gnoweb | Gnoscan |
 |---|---|---|---|
 | `gno.land/p/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork` | pure engine, no state | [source](https://onyx.testnets.gno.land/p/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork) | [package](https://gnoscan.io/realms/details?path=gno.land%2Fp%2Fg1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20%2Fclockwork&chainId=onyx-1) |
-| `gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork` | public registry: anyone declares workflows and runs instances | [live page](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork) | [realm](https://gnoscan.io/realms/details?path=gno.land%2Fr%2Fg1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20%2Fclockwork&chainId=onyx-1) |
+| `gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2` | public registry: anyone declares workflows and runs instances | [live page](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2) | [realm](https://gnoscan.io/realms/details?path=gno.land%2Fr%2Fg1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20%2Fclockwork_v2&chainId=onyx-1) |
 | `gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_escrow` | second realm that imports the engine: a testnet escrow | [live page](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_escrow) | [realm](https://gnoscan.io/realms/details?path=gno.land%2Fr%2Fg1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20%2Fclockwork_escrow&chainId=onyx-1) |
+
+The earlier version of the registry, `gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork`, stays live; the tx records below that name it were made there.
 
 Gnoscan serves onyx-1 when the link carries `chainId=onyx-1`. Each tx below also has a raw RPC link (`/tx?hash=0x<hex>`) that returns the JSON result, events included.
 
@@ -103,13 +107,13 @@ gno test ./... -v
 
 ## Quick start on onyx-1
 
-No terminal? [docs/TRY-IT.md](docs/TRY-IT.md) walks through the same two calls in Chrome with the Adena wallet in about 10 minutes.
+No terminal? Open https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2 and follow its **Try it** box; [docs/TRY-IT.md](docs/TRY-IT.md) shows each click in Chrome with the Adena wallet.
 
 The long version, with every output, is [docs/QUICKSTART.md](docs/QUICKSTART.md). Short version:
 
 ```sh
 R=https://rpc.onyx.testnets.gno.land:443
-PKG=gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork
+PKG=gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2
 
 # 1. A key (prints your g1 address; keep the 24 words it shows offline)
 gnokey add mykey
@@ -132,15 +136,15 @@ gnokey query vm/qeval -data "$PKG.InstanceState(\"0000004\")" -remote $R
 gnokey query vm/qrender -data "$PKG:i/0000004" -remote $R
 ```
 
-Then open `https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork:i/<your id>` to see the diagram with your state ringed. The owner of an instance also counts as a participant, so you can run `accept` and `complete` alone.
+Then open `https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/<your id>` to see the diagram with your state ringed. The owner of an instance also counts as a participant, so you can run `accept` and `complete` alone.
 
 Read-only check you can run right now, no key needed (real output, 2026-12-07):
 
 ```
-$ gnokey query vm/qeval -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork.InstanceState("0000003")' -remote https://rpc.onyx.testnets.gno.land:443
+$ gnokey query vm/qeval -data 'gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2.InstanceState("0000002")' -remote https://rpc.onyx.testnets.gno.land:443
 height: 0
-data: ("done" string)
-(2 int)
+data: ("accepted" string)
+(1 int)
 (false bool)
 ```
 
