@@ -4,7 +4,13 @@
 # Checks, over all non-test .gno files:
 #   1. no IsUser( call anywhere (review guide item 3: use IsUserCall)
 #   2. no GetCoins( call anywhere (review guide item 13: use GetCoin)
-#   3. no import of chain/runtime/unsafe (review guide item 2)
+#   3. no import of chain/runtime/unsafe (review guide item 2), with one
+#      exception: a realm may import it to read unsafe.OriginSend() for an
+#      inbound payment (effective-gno.md, "Verifying inbound Coin payments",
+#      says this is the only pattern available). Then every unsafe.* use in
+#      the file must be OriginSend(), and every function that calls it must
+#      also check IsUserCall(). PreviousRealm/CurrentRealm/OriginCaller stay
+#      banned.
 #   4. every exported realm function that writes package state takes `cur realm`
 #      (heuristic: its body calls .Set/.Remove/.Next on, or assigns to, a
 #      package-level var, or emits an event)
@@ -27,6 +33,19 @@ for dirpath, _, names in os.walk(root):
 
 violations = []
 
+def originsend_only(src):
+    """True when unsafe is used only for OriginSend, each paired with IsUserCall."""
+    code = "\n".join(l.split("//", 1)[0] for l in src.splitlines())
+    uses = re.findall(r"\bunsafe\.(\w+)", code)
+    if not uses or any(u != "OriginSend" for u in uses):
+        return False
+    for m in re.finditer(r"^func [^\n]*\{", code, re.M):
+        end = code.find("\n}\n", m.end())
+        body = code[m.end():end if end >= 0 else len(code)]
+        if "unsafe.OriginSend()" in body and "IsUserCall()" not in body:
+            return False
+    return True
+
 def rel(p):
     return os.path.relpath(p, root)
 
@@ -38,8 +57,11 @@ for path in sorted(files):
             violations.append(f"{rel(path)}:{i}: IsUser( used (use IsUserCall)")
         if re.search(r"\bGetCoins\(", code):
             violations.append(f"{rel(path)}:{i}: GetCoins( used (use GetCoin)")
-        if '"chain/runtime/unsafe"' in code:
+        if '"chain/runtime/unsafe"' in code and not originsend_only(src):
             violations.append(f"{rel(path)}:{i}: imports chain/runtime/unsafe")
+        for m in re.finditer(r"\bunsafe\.(\w+)", code):
+            if m.group(1) != "OriginSend":
+                violations.append(f"{rel(path)}:{i}: unsafe.{m.group(1)} used")
 
 # Realm-only checks.
 by_pkg = {}
