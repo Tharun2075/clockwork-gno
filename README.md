@@ -2,7 +2,9 @@
 
 Workflows as data on Gno.land: declare a state machine once, run many instances of it on chain, and watch each one move in a live SVG diagram in gnoweb.
 
-**[Demo video (2:41)](docs/video/clockwork-demo.mp4)**: five live onyx-1 transactions, including a stale click that is flagged instead of overwriting, and the owner resolving it. Captions burned in; [subtitles](docs/video/clockwork-demo.srt).
+[![Demo video still: a stale withdraw lands, the instance is flagged for review and nothing is overwritten](docs/video/poster.png)](https://github.com/Tharun2075/clockwork-gno/raw/main/docs/video/clockwork-demo.mp4)
+
+**[Demo video (2:41, 4 MB mp4)](https://github.com/Tharun2075/clockwork-gno/raw/main/docs/video/clockwork-demo.mp4)**: five live onyx-1 transactions, including a stale click that is flagged instead of overwriting, and the owner resolving it. Captions burned in; [subtitles](docs/video/clockwork-demo.srt).
 
 ![Handshake workflow diagram: current state ringed, last transition in copper](docs/img/diagram-handshake.svg)
 
