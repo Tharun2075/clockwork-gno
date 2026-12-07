@@ -1,3 +1,7 @@
+# gno test ./... -v  (run 2026-12-07T09:35Z)
+# gno: github.com/gnolang/gno v1.8.1 (`gno version` prints: gno version: develop)
+# packages: p/clockwork, r/clockwork_escrow, r/clockwork_v2 (the deployed realm judges are sent to)
+
 === RUN   TestDeclarationIsData
 --- PASS: TestDeclarationIsData (0.00s)
 --- GAS:  487628
@@ -49,65 +53,7 @@
 === RUN   TestGuardLiveSellerReleaseRefusedByBuyerOnly
 --- PASS: TestGuardLiveSellerReleaseRefusedByBuyerOnly (0.00s)
 --- GAS:  2763122
-ok      ./r/clockwork_escrow 	1.25s
-=== RUN   TestSeededHandshake
---- PASS: TestSeededHandshake (0.02s)
---- GAS:  55772080
-=== RUN   TestCreateWorkflow
---- PASS: TestCreateWorkflow (0.01s)
---- GAS:  73400609
-=== RUN   TestCreateWorkflowRejectsBadSpec
---- PASS: TestCreateWorkflowRejectsBadSpec (0.00s)
---- GAS:  3121020
-=== RUN   TestStartInstanceWithParticipants
---- PASS: TestStartInstanceWithParticipants (0.01s)
---- GAS:  46983858
-=== RUN   TestStartInstanceRejectsBadInput
---- PASS: TestStartInstanceRejectsBadInput (0.00s)
---- GAS:  1840120
-=== RUN   TestTransitionHappyPath
---- PASS: TestTransitionHappyPath (0.00s)
---- GAS:  4386021
-=== RUN   TestConflictSameVersion
---- PASS: TestConflictSameVersion (0.00s)
---- GAS:  4871817
-=== RUN   TestConflictStaleVersion
---- PASS: TestConflictStaleVersion (0.00s)
---- GAS:  5071942
-=== RUN   TestRoleRejected
---- PASS: TestRoleRejected (0.00s)
---- GAS:  4529019
-=== RUN   TestConflictNeedsReviewOwnerResolves
---- PASS: TestConflictNeedsReviewOwnerResolves (0.00s)
---- GAS:  5433690
-=== RUN   TestResolveRequiresReviewAndVersion
---- PASS: TestResolveRequiresReviewAndVersion (0.00s)
---- GAS:  5470895
-=== RUN   TestTransitionRejectsBadArguments
---- PASS: TestTransitionRejectsBadArguments (0.00s)
---- GAS:  4760765
-=== RUN   TestCallerIsPreviousRealmNotOrigin
---- PASS: TestCallerIsPreviousRealmNotOrigin (0.00s)
---- GAS:  4344442
-=== RUN   TestRenderHome
---- PASS: TestRenderHome (0.00s)
---- GAS:  35027858
-=== RUN   TestRenderInstancePage
---- PASS: TestRenderInstancePage (0.01s)
---- GAS:  87771489
-=== RUN   TestRenderNeverPanicsOnBadPaths
---- PASS: TestRenderNeverPanicsOnBadPaths (0.00s)
---- GAS:  4730392
-=== RUN   TestRenderEscapesUserNames
---- PASS: TestRenderEscapesUserNames (0.01s)
---- GAS:  60099590
-=== RUN   TestRenderDiagramPages
---- PASS: TestRenderDiagramPages (0.03s)
---- GAS:  141326733
-=== RUN   TestRenderDiagramAfterTransition
---- PASS: TestRenderDiagramAfterTransition (0.02s)
---- GAS:  72342216
-ok      ./r/clockwork 	1.35s
+ok      ./r/clockwork_escrow 	1.27s
 === RUN   TestNewWorkflowValid
 --- PASS: TestNewWorkflowValid (0.00s)
 --- GAS:  893198
@@ -235,7 +181,7 @@ ok      ./r/clockwork 	1.35s
 --- PASS: TestSVGLayoutColumnsFollowDepth (0.00s)
 --- GAS:  1251420
 === RUN   TestSVGEscapesLabels
---- PASS: TestSVGEscapesLabels (0.00s)
+--- PASS: TestSVGEscapesLabels (0.01s)
 --- GAS:  32919934
 === RUN   TestSVGLongLabelIsClipped
 --- PASS: TestSVGLongLabelIsClipped (0.00s)
@@ -264,5 +210,105 @@ ok      ./r/clockwork 	1.35s
 === RUN   TestRenderSVGWidthScalesOnlyTheSize
 --- PASS: TestRenderSVGWidthScalesOnlyTheSize (0.02s)
 --- GAS:  76206520
-ok      ./p/clockwork 	1.38s
-EXIT=0
+ok      ./p/clockwork 	1.40s
+=== RUN   TestSeededHandshake
+--- PASS: TestSeededHandshake (0.02s)
+--- GAS:  56042573
+=== RUN   TestCreateWorkflow
+--- PASS: TestCreateWorkflow (0.01s)
+--- GAS:  73844951
+=== RUN   TestCreateWorkflowRejectsBadSpec
+--- PASS: TestCreateWorkflowRejectsBadSpec (0.00s)
+--- GAS:  3121020
+=== RUN   TestStartInstanceWithParticipants
+--- PASS: TestStartInstanceWithParticipants (0.01s)
+--- GAS:  49195093
+=== RUN   TestStartInstanceRejectsBadInput
+--- PASS: TestStartInstanceRejectsBadInput (0.00s)
+--- GAS:  1840162
+=== RUN   TestTransitionHappyPath
+--- PASS: TestTransitionHappyPath (0.00s)
+--- GAS:  4386189
+=== RUN   TestConflictSameVersion
+--- PASS: TestConflictSameVersion (0.00s)
+--- GAS:  4871985
+=== RUN   TestConflictStaleVersion
+--- PASS: TestConflictStaleVersion (0.00s)
+--- GAS:  5072152
+=== RUN   TestRoleRejected
+--- PASS: TestRoleRejected (0.00s)
+--- GAS:  4529103
+=== RUN   TestConflictNeedsReviewOwnerResolves
+--- PASS: TestConflictNeedsReviewOwnerResolves (0.00s)
+--- GAS:  5433900
+=== RUN   TestResolveRequiresReviewAndVersion
+--- PASS: TestResolveRequiresReviewAndVersion (0.00s)
+--- GAS:  5471063
+=== RUN   TestTransitionRejectsBadArguments
+--- PASS: TestTransitionRejectsBadArguments (0.00s)
+--- GAS:  4760849
+=== RUN   TestCallerIsPreviousRealmNotOrigin
+--- PASS: TestCallerIsPreviousRealmNotOrigin (0.00s)
+--- GAS:  4344526
+=== RUN   TestRenderHome
+--- PASS: TestRenderHome (0.01s)
+--- GAS:  70548697
+=== RUN   TestRenderInstancePage
+--- PASS: TestRenderInstancePage (0.02s)
+--- GAS:  91889212
+=== RUN   TestRenderNeverPanicsOnBadPaths
+--- PASS: TestRenderNeverPanicsOnBadPaths (0.00s)
+--- GAS:  4958847
+=== RUN   TestRenderEscapesUserNames
+--- PASS: TestRenderEscapesUserNames (0.01s)
+--- GAS:  71409291
+=== RUN   TestRenderDiagramPages
+--- PASS: TestRenderDiagramPages (0.04s)
+--- GAS:  145003103
+=== RUN   TestRenderDiagramAfterTransition
+--- PASS: TestRenderDiagramAfterTransition (0.02s)
+--- GAS:  72837554
+=== RUN   TestRenderNoRelativeLinks
+--- PASS: TestRenderNoRelativeLinks (0.05s)
+--- GAS:  219844637
+=== RUN   TestRenderTryItBlock
+--- PASS: TestRenderTryItBlock (0.01s)
+--- GAS:  75351751
+=== RUN   TestRenderStartedJustNowNewestFirst
+--- PASS: TestRenderStartedJustNowNewestFirst (0.02s)
+--- GAS:  83350289
+=== RUN   TestOwnerFiresParticipantTransition
+--- PASS: TestOwnerFiresParticipantTransition (0.00s)
+--- GAS:  4419978
+=== RUN   TestParticipantCannotFireOwnerTransition
+--- PASS: TestParticipantCannotFireOwnerTransition (0.00s)
+--- GAS:  4620091
+=== RUN   TestStrangerOnAnyTransition
+--- PASS: TestStrangerOnAnyTransition (0.00s)
+--- GAS:  5196826
+=== RUN   TestOnlyOwnerResolves
+--- PASS: TestOnlyOwnerResolves (0.00s)
+--- GAS:  5510402
+=== RUN   TestResolveStayBranch
+--- PASS: TestResolveStayBranch (0.02s)
+--- GAS:  71712155
+=== RUN   TestResolveTransitionBranch
+--- PASS: TestResolveTransitionBranch (0.02s)
+--- GAS:  83590736
+=== RUN   TestResolveRejectsBadBranch
+--- PASS: TestResolveRejectsBadBranch (0.00s)
+--- GAS:  5729701
+=== RUN   TestRenderNeedsReviewOffersBranches
+--- PASS: TestRenderNeedsReviewOffersBranches (0.05s)
+--- GAS:  232724935
+=== RUN   TestRenderTryItLinksAbsolute
+--- PASS: TestRenderTryItLinksAbsolute (0.00s)
+--- GAS:  38786061
+=== RUN   TestRenderStartedJustNowOrder
+--- PASS: TestRenderStartedJustNowOrder (0.01s)
+--- GAS:  55144065
+=== RUN   TestRenderInstancePageLinks
+--- PASS: TestRenderInstancePageLinks (0.05s)
+--- GAS:  216962235
+ok      ./r/clockwork_v2 	1.68s
+# exit status: 0

@@ -26,6 +26,7 @@ Runs on clockwork_v2, oldest first (every tx, with Gnoscan and raw RPC links: [d
 - b: instance [0000003](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000003), a tester's own start + accept from the one link, `ok v1`.
 - c: instance [0000004](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000004), start + accept + a stale `reject`: flagged **Needs review**, nothing overwritten.
 - d: instance [0000005](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000005), the walkthrough video above, `ok v1`.
+- e: instances [0000006](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000006) and [0000007](https://onyx.testnets.gno.land/r/g1sg7vrq6fcf7uk0fzl9hw5hn9fwdujy88x8fx20/clockwork_v2:i/0000007) and workflow 0000002: the whole quick start from a clean clone on 2026-12-07, 8 txs, all `Error: null` ([Quick start re-run](docs/QUICKSTART.md#quick-start-re-run-2026-12-07-0939z-clean-clone-clockwork-team)).
 
 **Testers:** `g1u729svdcskj70z42jn9ehqfmx4s6080ujm3g0j` started instance 0000003 ([tx](https://gnoscan.io/transactions/details?txhash=dRUx21lZL8vvH1%2B8PRVL6gTkD4ikVuBHHT2F1wPBUrE%3D&chainId=onyx-1)) and instance 0000005 ([tx](https://gnoscan.io/transactions/details?txhash=wSd%2ByIrOkDlCsFt68U8oMXetBMCquHzt49Pw8AwlnHg%3D&chainId=onyx-1)).
 
@@ -110,7 +111,7 @@ go install ./gno.land/cmd/gnokey
 (cd contribs/gnodev && go install .)
 ```
 
-`make install` in the same folder runs the same `go install` steps. A build from source prints `gno version: develop`.
+`make install` in the same folder runs the same `go install` steps. A build from source prints `gno version: develop`. `go install` puts the tools in `$(go env GOPATH)/bin`; add that folder to `PATH` if `gno` or `gnokey` is not found.
 
 Then get this repo and run its tests:
 

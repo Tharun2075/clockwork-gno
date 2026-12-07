@@ -2,7 +2,9 @@
 
 This file goes through the "Review Checklist" in the Gno Contract Review Guide for AI Agents (`docs/resources/gno-ai-contract-review.md` in gnolang/gno at v1.8.1, lines 238-250). Each item names the line or test that proves it. Two items are exceptions to the guide's literal wording; each is ticked with the reason and the tests that prove it is safe.
 
-Scope: `p/clockwork`, `r/clockwork`, `r/clockwork_escrow`. Test names come from `gno test ./... -v` (88 PASS, 0 FAIL, see [docs/test-output.txt](docs/test-output.txt)). `scripts/audit.sh` runs grep checks for the items it can see and prints `audit: 9 files checked, 0 violations`.
+There are two sections. [Section 1](#items) is the first review, of `p/clockwork`, `r/clockwork` and `r/clockwork_escrow`; `r/clockwork` was later renamed `r/clockwork_v2` (commit 99c9414), so its `r/clockwork/...` line numbers refer to the code before that commit. [Section 2](#rclockwork_v2) checks every item again against the current `r/clockwork_v2` code.
+
+Scope of section 1: `p/clockwork`, `r/clockwork`, `r/clockwork_escrow`. Test names come from `gno test ./... -v` (88 PASS at the time; now 102 PASS, 0 FAIL, see [docs/test-output.txt](docs/test-output.txt)). `scripts/audit.sh` runs grep checks for the items it can see and prints `audit: 9 files checked, 0 violations`.
 
 ## Items
 
@@ -56,11 +58,60 @@ Scope: `p/clockwork`, `r/clockwork`, `r/clockwork_escrow`. Test names come from 
 - [x] **Single-denom balance checks use `GetCoin(addr, denom)`, not `GetCoins(addr).AmountOf(denom)`**
   - `r/clockwork_escrow/coins.gno:41`. The denom is the constant `ugnot`, never caller input. Audit check 2 (no `GetCoins(` anywhere).
 
+## r/clockwork_v2
+
+Checked on 2026-12-07 against the code in this repo (`r/clockwork_v2/clockwork.gno`, `r/clockwork_v2/render.gno`). Tests: 33 in `r/clockwork_v2` (22 in `clockwork_test.gno`, 11 in `roles_render_test.gno`), all PASS in [docs/test-output.txt](docs/test-output.txt) (102 PASS, 0 FAIL in the whole repo).
+
+- [x] **Authenticated mutators take `cur realm` and call `cur.IsCurrent()`**
+  - `r/clockwork_v2/clockwork.gno:78-79` (CreateWorkflow), `:96-97` (StartInstance), `:128-129` (Transition), `:160-161` (Resolve).
+  - The caller is always `cur.Previous().Address()` (`:82`, `:100`, `:132`, `:164`), never an address argument. Test: `TestCallerIsPreviousRealmNotOrigin` (`clockwork_test.gno:202`).
+  - Who may do what, tested by caller: owner fires a participant move (`TestOwnerFiresParticipantTransition`, `roles_render_test.gno:18`); a participant cannot fire an owner move (`TestParticipantCannotFireOwnerTransition`, `:29`); a stranger may fire an `any` move but cannot fire a participant move, and a stale stranger call aborts without flagging (`TestStrangerOnAnyTransition`, `:45`); neither a stranger nor a participant can resolve (`TestOnlyOwnerResolves`, `:64`).
+  - Stale version: a member's stale call flags the instance and returns `conflict: ...` (`clockwork.gno:128-157`); the owner clears it with Resolve, branch `""` keeps the state (`TestResolveStayBranch`, `:86`), a named branch moves along that transition (`TestResolveTransitionBranch`, `:109`), a bad branch or negative version aborts and keeps the flag (`TestResolveRejectsBadBranch`, `:128`).
+
+- [x] **No import of `chain/runtime/unsafe` alongside `cur realm` parameters**
+  - Imports are `clockwork.gno:12-24` and `render.gno:3-13`: `chain`, `chain/runtime`, avl, seqid, txlink, sanitize, mux, ufmt and `p/clockwork`. No `unsafe`. Audit check 3.
+
+- [x] **Payment-guarded functions use `cur.Previous().IsUserCall()`**
+  - Not applicable: `r/clockwork_v2` takes no coins and has no banker. Payments live only in `r/clockwork_escrow` (section 1).
+
+- [x] **No exported function returns a pointer to internal mutable state**
+  - Exports return `string`, `int` or `(string, int, bool)`: `clockwork.gno:78`, `:96`, `:128`, `:160`, `:183`, `:189`, `:192`, and `Render` (`render.gno:64`). Audit check 6.
+
+- [x] **No exported function returns a `/p/`-type pointer whose type has mutation methods**
+  - The avl trees are unexported vars (`clockwork.gno:47-52`) and the per-workflow tree is an unexported field (`:39`); none is returned. Audit check 6.
+
+- [x] **No exported `/p/`-struct field is itself a pointer to a type with mutation methods**
+  - Same `p/clockwork` types as section 1; `r/clockwork_v2` adds no exported types.
+
+- [x] **No method accepts a `func(...)` callback with a `/p/`-typed parameter and invokes it**
+  - `r/clockwork_v2` sets no guards: every workflow comes from `cw.Parse` (`clockwork.gno:55` for the seed, CreateWorkflow for the rest), which builds transitions without a `Guard`. No exported function takes a `func`.
+
+- [x] **Interface parameters from external callers are guarded with canonical-type asserts**
+  - Not applicable: no exported function takes an interface parameter.
+
+- [x] **No `realm`-typed value in package-level vars, struct fields, or closure captures**
+  - `cur` is used only inside each call. Records hold addresses and values (`workflowRec`, `clockwork.gno:36-40`; `instanceRec`, `:43-45`).
+
+- [x] **`/p/`-type fields with callback iterators are unexported**
+  - `workflows`, `instances` (`clockwork.gno:48-49`) and `workflowRec.instances` (`:39`) are unexported.
+
+- [x] **Data types holding sensitive state are declared in this realm (`/r/`), not in shared `/p/`**
+  - `workflowRec` and `instanceRec` are declared in `clockwork.gno:36-45`.
+
+- [x] **`Render` sanitizes path segments, keys, and user-supplied values before writing to output**
+  - Path ids and names go through `sanitize.InlineText` / `sanitize.LinkTitle` (`render.gno:96`, `:113`, `:117`, `:120`, `:138`, `:144`, `:161`, `:166`, `:169`, `:172`, `:197`); instance and workflow bodies are rendered by `p/clockwork/render.gno`, which sanitises every user string. Every link is an absolute gnoweb path built from `home()`, `workflowPath`, `instancePath` (`render.gno:44-46`).
+  - Tests: `TestRenderEscapesUserNames` (`clockwork_test.gno:236`), `TestRenderNeverPanicsOnBadPaths` (`:227`), `TestRenderNoRelativeLinks` (`:273`), `TestRenderTryItLinksAbsolute` (`roles_render_test.gno:174`), `TestRenderStartedJustNowOrder` (newest first, `:196`), `TestRenderInstancePageLinks` (back, workflow, diagram and GnoScan links, `:216`), `TestRenderNeedsReviewOffersBranches` (`:153`).
+
+- [x] **Single-denom balance checks use `GetCoin(addr, denom)`, not `GetCoins(addr).AmountOf(denom)`**
+  - Not applicable: `r/clockwork_v2` reads no balances. Audit check 2 finds no `GetCoins(` anywhere.
+
+Not changed in this pass: Transition and Resolve still abort (panic) on refusals other than a member's stale version, instead of returning an error value. This is on purpose, so a refused call writes nothing; the tests above check the abort message and that state, version and flag stay the same.
+
 ## How to re-check
 
 ```sh
 export PATH=$HOME/go/bin:$PATH
-gno test ./... -v          # 88 PASS
+gno test ./... -v          # 102 PASS
 bash scripts/audit.sh      # audit: 9 files checked, 0 violations
 ```
 
