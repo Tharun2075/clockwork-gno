@@ -101,6 +101,8 @@ gno test ./... -v
 
 ## Quick start on onyx-1
 
+No terminal? [docs/TRY-IT.md](docs/TRY-IT.md) walks through the same two calls in Chrome with the Adena wallet in about 10 minutes.
+
 The long version, with every output, is [docs/QUICKSTART.md](docs/QUICKSTART.md). Short version:
 
 ```sh
