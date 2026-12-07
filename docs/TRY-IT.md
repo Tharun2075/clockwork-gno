@@ -9,14 +9,15 @@ Clockwork is a small app on the Gno test network (called **onyx-1**). You will s
 ## Path A — Chrome only (recommended)
 
 **1. Install the Adena wallet (2 min)**
-Open https://chromewebstore.google.com/detail/adena/oefglhbffgfkcpboeackfgdagmlnihnh and click **Add to Chrome**. Then pin it with the puzzle-piece icon at the top right of Chrome.
+Open https://chromewebstore.google.com/detail/adena/oefglhbffgfkcpboeackfgdagmlnihnh and click **Add to Chrome**. In the pop-up "Add Adena?", click **Add extension**.
 *If this goes wrong:* search "Adena" in the Chrome Web Store. The publisher is **Onbloc**.
 
-**2. Create your wallet (2 min)**
-Click the Adena icon, then **Create New Wallet**. Set a password, write the secret words on paper, and confirm them.
-Then click the network name at the top of Adena and pick **Onyx** (testnet).
-Click your account name to copy your address. It starts with `g1...`.
-*If this goes wrong:* if you don't see "Onyx", open Adena settings, go to Change Network, and choose Onyx (chain id `onyx-1`).
+**2. Create your wallet (3–4 min)**
+Adena opens a "Welcome to Adena" tab by itself. In that tab:
+**Standard Wallets** → **Create New Wallet** → **Next** → **Next** → answer the 3-question safety quiz (1: *Nobody*, 2: *Ignore the request and end the conversation*, 3: *A Secure Offline Environment*) → **Next**.
+Tick the small box under the words ("This phrase will only be shown on this device"). Only then does **Reveal Seed Phrase** work. Write the words on paper, then **Next**, and set a password.
+Then click the network name at the top of Adena and pick **Onyx** (testnet). Click your account name to copy your address. It starts with `g1...`.
+*If this goes wrong:* if you don't see "Onyx", open Adena settings, go to Change Network, and choose Onyx (chain id `onyx-1`). To pin Adena, use the puzzle-piece icon at the top right of Chrome.
 
 **3. Get free test coins (1–2 min)**
 Open https://faucet.gno.land and choose **Onyx Faucet**. Paste your `g1...` address, pick any amount, solve the captcha and submit.
